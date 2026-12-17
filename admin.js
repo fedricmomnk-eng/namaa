@@ -1,0 +1,105 @@
+const loginScreen=document.getElementById('loginScreen');
+const adminLayout=document.getElementById('adminLayout');
+const loginEmail=document.getElementById('loginEmail');
+const loginPass=document.getElementById('loginPass');
+const loginBtn=document.getElementById('loginBtn');
+const loginError=document.getElementById('loginError');
+
+function toast(message,type='success'){
+ const node=document.getElementById('toast');
+ node.textContent=message; node.className='toast show '+type;
+ setTimeout(()=>node.classList.remove('show'),3200);
+}
+function showAdmin(){loginScreen.style.display='none';adminLayout.classList.add('active');loadFormData();}
+function showLogin(){loginScreen.style.display='flex';adminLayout.classList.remove('active');}
+async function loadFormData(){
+ const values=await loadPublishedContent();
+ document.querySelectorAll('[data-key]').forEach(input=>{
+  if(values[input.dataset.key]!==undefined) input.value=values[input.dataset.key];
+ });
+}
+async function checkSession(){
+ if(!window.namaaSupabase){
+  loginError.textContent='أكمل إعداد Supabase داخل ملف supabase-config.js أولاً.';
+  loginError.style.display='block'; loginBtn.disabled=true; return;
+ }
+ const {data:{session}}=await namaaSupabase.auth.getSession();
+ if(session){
+  const {data,error}=await namaaSupabase.rpc('is_namaa_admin');
+  if(!error&&data===true) showAdmin(); else await namaaSupabase.auth.signOut();
+ }
+}
+loginBtn.addEventListener('click',async()=>{
+ if(!window.namaaSupabase)return;
+ loginBtn.disabled=true; loginBtn.textContent='جارٍ التحقق...';
+ const {error}=await namaaSupabase.auth.signInWithPassword({
+  email:loginEmail.value.trim(),password:loginPass.value
+ });
+ if(error){
+  loginError.textContent='بيانات الدخول غير صحيحة أو الحساب غير مفعّل.';
+  loginError.style.display='block';
+ }else{
+  const {data,error:roleError}=await namaaSupabase.rpc('is_namaa_admin');
+  if(roleError||data!==true){
+   await namaaSupabase.auth.signOut();
+   loginError.textContent='هذا الحساب لا يملك صلاحية إدارة نماء.';
+   loginError.style.display='block';
+  }else{loginError.style.display='none';showAdmin();}
+ }
+ loginBtn.disabled=false;loginBtn.textContent='دخول';
+});
+loginPass.addEventListener('keydown',e=>{if(e.key==='Enter')loginBtn.click();});
+document.getElementById('logoutBtn').addEventListener('click',async()=>{
+ await namaaSupabase.auth.signOut();showLogin();
+});
+const titles={hero:'الصفحة الرئيسية',packages:'الباقات والأسعار',sections:'عناوين الأقسام',contact:'بيانات التواصل',cta:'دعوة للعمل والفوتر',settings:'الإعدادات'};
+document.querySelectorAll('.nav-item').forEach(item=>item.addEventListener('click',()=>{
+ document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+ item.classList.add('active');
+ document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+ const panel=item.dataset.panel;
+ document.getElementById('panel-'+panel)?.classList.add('active');
+ document.getElementById('panelTitle').textContent=titles[panel]||'';
+ document.getElementById('sidebar').classList.remove('open');
+ document.getElementById('overlay').classList.remove('open');
+}));
+document.getElementById('mobileToggle').addEventListener('click',()=>{
+ document.getElementById('sidebar').classList.toggle('open');
+ document.getElementById('overlay').classList.toggle('open');
+});
+document.getElementById('overlay').addEventListener('click',()=>{
+ document.getElementById('sidebar').classList.remove('open');
+ document.getElementById('overlay').classList.remove('open');
+});
+document.getElementById('saveBtn').addEventListener('click',async()=>{
+ const content={...DEFAULT_CONTENT};
+ document.querySelectorAll('[data-key]').forEach(input=>content[input.dataset.key]=input.value);
+ const button=document.getElementById('saveBtn');button.disabled=true;
+ try{
+  const {error}=await namaaSupabase.from('site_content').upsert({
+   id:'main',content,updated_at:new Date().toISOString()
+  });
+  if(error)throw error;
+  localStorage.setItem('namaa_content_v1',JSON.stringify(content));
+  toast('تم نشر التعديلات لجميع زوار الموقع');
+ }catch(error){toast('فشل الحفظ: '+error.message,'error');}
+ finally{button.disabled=false;}
+});
+document.getElementById('resetBtn').addEventListener('click',async()=>{
+ if(!confirm('إعادة المحتوى الافتراضي ونشره؟'))return;
+ const {error}=await namaaSupabase.from('site_content').upsert({
+  id:'main',content:DEFAULT_CONTENT,updated_at:new Date().toISOString()
+ });
+ if(error){toast('تعذر إعادة التعيين: '+error.message,'error');return;}
+ await loadFormData();toast('تمت إعادة المحتوى الافتراضي');
+});
+document.getElementById('changePassBtn').addEventListener('click',async()=>{
+ const password=document.getElementById('newPass').value;
+ if(password.length<8){toast('كلمة المرور الجديدة يجب ألا تقل عن 8 أحرف','error');return;}
+ const {error}=await namaaSupabase.auth.updateUser({password});
+ if(error){toast(error.message,'error');return;}
+ document.getElementById('currentPass').value='';
+ document.getElementById('newPass').value='';
+ toast('تم تحديث كلمة مرور حساب الإدارة');
+});
+checkSession();
