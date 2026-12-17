@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة التحكم | نماء</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0A2540;
+      --navy-dark: #061828;
+      --navy-light: #1E3A5F;
+      --mint: #2DD4BF;
+      --mint-dark: #14B8A6;
+      --off-white: #F8F7F2;
+      --text: #1A2B3C;
+      --text-muted: #5A6A7A;
+      --white: #FFFFFF;
+      --danger: #EF4444;
+      --success: #10B981;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(10, 37, 64, 0.08);
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--off-white);
+      color: var(--text);
+      line-height: 1.6;
+      direction: rtl;
+      min-height: 100vh;
+    }
+
+    /* Login */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    }
+
+    .login-box {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    .login-box .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.5rem;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .login-box .logo-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: var(--mint);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+
+    .login-box h1 {
+      font-size: 1.3rem;
+      color: var(--navy);
+      margin: 16px 0 8px;
+    }
+
+    .login-box .subtitle {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 32px;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 14px 18px;
+      border: 2px solid rgba(10,37,64,0.1);
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 1rem;
+      margin-bottom: 16px;
+      text-align: center;
+      letter-spacing: 2px;
+      transition: border-color 0.2s;
+    }
+
+    .login-box input:focus {
+      outline: none;
+      border-color: var(--mint);
+    }
+
+    .login-error {
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    /* Admin Layout */
+    .admin-layout {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .admin-layout.active {
+      display: flex;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: var(--navy);
+      color: rgba(255,255,255,0.7);
+      padding: 24px 0;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 24px 28px;
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: var(--white);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 16px;
+    }
+
+    .sidebar-logo .logo-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--mint-dark), var(--mint));
+      color: var(--navy);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .sidebar-nav {
+      list-style: none;
+      padding: 0 12px;
+    }
+
+    .sidebar-nav li a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      color: rgba(255,255,255,0.65);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+      margin-bottom: 4px;
+      cursor: pointer;
+    }
+
+    .sidebar-nav li a:hover,
+    .sidebar-nav li a.active {
+      background: rgba(45, 212, 191, 0.15);
+      color: var(--mint);
+    }
+
+    .sidebar-nav li a svg {
+      flex-shrink: 0;
+      opacity: 0.7;
+    }
+
+    .sidebar-footer {
+      padding: 20px 24px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      margin-top: auto;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+    }
+
+    .sidebar-footer a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: rgba(255,255,255,0.5);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+      cursor: pointer;
+    }
+
+    .sidebar-footer a:hover {
+      color: var(--mint);
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      margin-right: 260px;
+      padding: 32px 40px;
+      max-width: 100%;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .top-bar h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .top-bar .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+    .btn-primary:hover {
+      background: var(--navy-light);
+    }
+
+    .btn-mint {
+      background: var(--mint);
+      color: var(--navy);
+      border-color: var(--mint);
+    }
+    .btn-mint:hover {
+      background: var(--mint-dark);
+      color: var(--white);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--navy);
+      border-color: rgba(10,37,64,0.15);
+    }
+    .btn-outline:hover {
+      border-color: var(--navy);
+      background: rgba(10,37,64,0.04);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: rgba(239,68,68,0.3);
+    }
+    .btn-danger:hover {
+      background: var(--danger);
+      color: var(--white);
+    }
+
+    /* Cards / Forms */
+    .panel {
+      display: none;
+    }
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(10,37,64,0.04);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(10,37,64,0.06);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card h2 span {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--off-white);
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .form-grid.full {
+      grid-template-columns: 1fr;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--navy);
+    }
+
+    .form-group label .hint {
+      font-weight: 400;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      padding: 12px 16px;
+      border: 2px solid rgba(10,37,64,0.08);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--off-white);
+      transition: all 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--mint);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(45,212,191,0.12);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--navy);
+      color: var(--white);
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+      z-index: 9999;
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+
+    /* Mobile */
+    .mobile-toggle {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .mobile-toggle span {
+      display: block;
+      width: 22px;
+      height: 2.5px;
+      background: var(--navy);
+      margin: 5px 0;
+      border-radius: 2px;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 90;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        transform: translateX(100%);
+        transition: transform 0.3s;
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .main-content {
+        margin-right: 0;
+        padding: 20px 16px;
+      }
+      .mobile-toggle {
+        display: block;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .overlay.open {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-box">
+      <div class="logo">
+        <span class="logo-icon">ن</span>
+        نماء
+      </div>
+      <h1>لوحة التحكم</h1>
+      <p class="subtitle">أدخل كلمة المرور للمتابعة</p>
+      <div class="login-error" id="loginError">كلمة المرور غير صحيحة</div>
+      <input type="password" id="loginPass" placeholder="كلمة المرور" autocomplete="current-password" />
+      <button class="btn btn-primary" style="width:100%; justify-content:center; padding:14px;" id="loginBtn">دخول</button>
+      <p style="margin-top:20px; font-size:0.8rem; color:var(--text-muted);">الافتراضي: <code>namaa2026</code></p>
+    </div>
+  </div>
+
+  <!-- Admin Layout -->
+  <div class="admin-layout" id="adminLayout">
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-icon">ن</span>
+        نماء
+      </div>
+      <ul class="sidebar-nav">
+        <li><a class="nav-item active" data-panel="hero">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          الصفحة الرئيسية
+        </a></li>
+        <li><a class="nav-item" data-panel="packages">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg>
+          الباقات والأسعار
+        </a></li>
+        <li><a class="nav-item" data-panel="sections">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          عناوين الأقسام
+        </a></li>
+        <li><a class="nav-item" data-panel="contact">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          بيانات التواصل
+        </a></li>
+        <li><a class="nav-item" data-panel="cta">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          دعوة للعمل والفوتر
+        </a></li>
+        <li><a class="nav-item" data-panel="settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          الإعدادات
+        </a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <a id="logoutBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          تسجيل الخروج
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main-content">
+      <div class="top-bar">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <button class="mobile-toggle" id="mobileToggle"><span></span><span></span><span></span></button>
+          <h1 id="panelTitle">الصفحة الرئيسية</h1>
+        </div>
+        <div class="actions">
+          <a href="index.html" target="_blank" class="btn btn-outline">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            معاينة الموقع
+          </a>
+          <button class="btn btn-mint" id="saveBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            حفظ التغييرات
+          </button>
+        </div>
+      </div>
+
+      <!-- Panel: Hero -->
+      <div class="panel active" id="panel-hero">
+        <div class="card">
+          <h2>قسم الـ Hero <span>أول ما يشوفه الزائر</span></h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>الشارة العلوية</label>
+              <input type="text" data-key="heroBadge" />
+            </div>
+            <div class="form-group">
+              <label>زر الهيدر</label>
+              <input type="text" data-key="headerBtn" />
+            </div>
+            <div class="form-group">
+              <label>العنوان الرئيسي</label>
+              <input type="text" data-key="heroTitle" />
+            </div>
+            <div class="form-group">
+              <label>الكلمة المميزة <span class="hint">(باللون المينت)</span></label>
+              <input type="text" data-key="heroHighlight" />
+            </div>
+            <div class="form-group full">
+              <label>الوصف</label>
+              <textarea data-key="heroDesc" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label>زر 1</label>
+              <input type="text" data-key="heroBtn1" />
+            </div>
+            <div class="form-group">
+              <label>زر 2</label>
+              <input type="text" data-key="heroBtn2" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>الإحصائيات</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>الرقم 1</label>
+              <input type="text" data-key="stat1Num" />
+            </div>
+            <div class="form-group">
+              <label>التسمية 1</label>
+              <input type="text" data-key="stat1Label" />
+            </div>
+            <div class="form-group">
+              <label>الرقم 2</label>
+              <input type="text" data-key="stat2Num" />
+            </div>
+            <div class="form-group">
+              <label>التسمية 2</label>
+              <input type="text" data-key="stat2Label" />
+            </div>
+            <div class="form-group">
+              <label>الرقم 3</label>
+              <input type="text" data-key="stat3Num" />
+            </div>
+            <div class="form-group">
+              <label>التسمية 3</label>
+              <input type="text" data-key="stat3Label" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Packages -->
+      <div class="panel" id="panel-packages">
+        <div class="card">
+          <h2>الباقة الأساسية</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>اسم الباقة</label>
+              <input type="text" data-key="pkg1Name" />
+            </div>
+            <div class="form-group">
+              <label>السعر <span class="hint">(بدون ر.س)</span></label>
+              <input type="text" data-key="pkg1Price" />
+            </div>
+            <div class="form-group full">
+              <label>الوصف</label>
+              <input type="text" data-key="pkg1Desc" />
+            </div>
+            <div class="form-group full">
+              <label>المميزات <span class="hint">(افصل بينها بـ | )</span></label>
+              <textarea data-key="pkg1Features" rows="3"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>باقة النمو <span>الأكثر طلباً</span></h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>اسم الباقة</label>
+              <input type="text" data-key="pkg2Name" />
+            </div>
+            <div class="form-group">
+              <label>السعر <span class="hint">(بدون ر.س)</span></label>
+              <input type="text" data-key="pkg2Price" />
+            </div>
+            <div class="form-group full">
+              <label>الوصف</label>
+              <input type="text" data-key="pkg2Desc" />
+            </div>
+            <div class="form-group full">
+              <label>المميزات <span class="hint">(افصل بينها بـ | )</span></label>
+              <textarea data-key="pkg2Features" rows="3"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>الباقة الاحترافية</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>اسم الباقة</label>
+              <input type="text" data-key="pkg3Name" />
+            </div>
+            <div class="form-group">
+              <label>السعر <span class="hint">(بدون ر.س)</span></label>
+              <input type="text" data-key="pkg3Price" />
+            </div>
+            <div class="form-group full">
+              <label>الوصف</label>
+              <input type="text" data-key="pkg3Desc" />
+            </div>
+            <div class="form-group full">
+              <label>المميزات <span class="hint">(افصل بينها بـ | )</span></label>
+              <textarea data-key="pkg3Features" rows="3"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Sections -->
+      <div class="panel" id="panel-sections">
+        <div class="card">
+          <h2>قسم الخدمات</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>الوسم</label>
+              <input type="text" data-key="servicesTag" />
+            </div>
+            <div class="form-group">
+              <label>العنوان</label>
+              <input type="text" data-key="servicesTitle" />
+            </div>
+            <div class="form-group full">
+              <label>الوصف</label>
+              <input type="text" data-key="servicesDesc" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>قسم الباقات</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>الوسم</label>
+              <input type="text" data-key="packagesTag" />
+            </div>
+            <div class="form-group">
+              <label>العنوان</label>
+              <input type="text" data-key="packagesTitle" />
+            </div>
+            <div class="form-group full">
+              <label>الوصف</label>
+              <input type="text" data-key="packagesDesc" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>قسم الأعمال</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>الوسم</label>
+              <input type="text" data-key="portfolioTag" />
+            </div>
+            <div class="form-group">
+              <label>العنوان</label>
+              <input type="text" data-key="portfolioTitle" />
+            </div>
+            <div class="form-group full">
+              <label>الوصف</label>
+              <input type="text" data-key="portfolioDesc" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>قسم لماذا نماء؟</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>الوسم</label>
+              <input type="text" data-key="whyTag" />
+            </div>
+            <div class="form-group">
+              <label>العنوان</label>
+              <input type="text" data-key="whyTitle" />
+            </div>
+            <div class="form-group full">
+              <label>النص</label>
+              <textarea data-key="whyText" rows="3"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>قسم التواصل</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>الوسم</label>
+              <input type="text" data-key="contactTag" />
+            </div>
+            <div class="form-group">
+              <label>العنوان</label>
+              <input type="text" data-key="contactTitle" />
+            </div>
+            <div class="form-group full">
+              <label>الوصف</label>
+              <input type="text" data-key="contactDesc" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Contact -->
+      <div class="panel" id="panel-contact">
+        <div class="card">
+          <h2>بيانات التواصل</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>رقم الجوال / واتساب</label>
+              <input type="text" data-key="contactPhone" dir="ltr" style="text-align:right;" />
+            </div>
+            <div class="form-group">
+              <label>البريد الإلكتروني</label>
+              <input type="email" data-key="contactEmail" dir="ltr" style="text-align:right;" />
+            </div>
+            <div class="form-group">
+              <label>الموقع</label>
+              <input type="text" data-key="contactLocation" />
+            </div>
+            <div class="form-group">
+              <label>ساعات العمل</label>
+              <input type="text" data-key="contactHours" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: CTA & Footer -->
+      <div class="panel" id="panel-cta">
+        <div class="card">
+          <h2>قسم الدعوة للعمل (CTA)</h2>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>العنوان</label>
+              <input type="text" data-key="ctaTitle" />
+            </div>
+            <div class="form-group full">
+              <label>الوصف</label>
+              <input type="text" data-key="ctaDesc" />
+            </div>
+            <div class="form-group">
+              <label>نص الزر</label>
+              <input type="text" data-key="ctaBtn" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>التذييل (Footer)</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>اسم الموقع</label>
+              <input type="text" data-key="siteName" />
+            </div>
+            <div class="form-group">
+              <label>عنوان المتصفح</label>
+              <input type="text" data-key="siteTitle" />
+            </div>
+            <div class="form-group full">
+              <label>وصف الفوتر</label>
+              <textarea data-key="footerDesc" rows="2"></textarea>
+            </div>
+            <div class="form-group full">
+              <label>حقوق النشر</label>
+              <input type="text" data-key="footerCopyright" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Settings -->
+      <div class="panel" id="panel-settings">
+        <div class="card">
+          <h2>تغيير كلمة المرور</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>كلمة المرور الحالية</label>
+              <input type="password" id="currentPass" />
+            </div>
+            <div class="form-group">
+              <label>كلمة المرور الجديدة</label>
+              <input type="password" id="newPass" />
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:16px;" id="changePassBtn">تغيير كلمة المرور</button>
+        </div>
+
+        <div class="card">
+          <h2>إعادة تعيين المحتوى</h2>
+          <p style="color:var(--text-muted); margin-bottom:16px; font-size:0.95rem;">
+            سيؤدي هذا إلى حذف كل التعديلات والرجوع للنصوص الافتراضية. لا يمكن التراجع.
+          </p>
+          <button class="btn btn-danger" id="resetBtn">إعادة تعيين الكل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ===== نظام المحتوى (مدمج داخل الصفحة عشان تشتغل لوحدها) =====
+    const DEFAULT_CONTENT = {
+      siteName: 'نماء',
+      siteTitle: 'نماء | مواقع احترافية لنمو أعمالك',
+      heroBadge: 'منصة سعودية متخصصة',
+      heroTitle: 'مواقع احترافية',
+      heroHighlight: 'تنمّي أعمالك',
+      heroDesc: 'نُصمم ونبيع مواقع إلكترونية جاهزة ومخصصة خصيصاً للمتاجر والمشاريع التجارية. سرعة في التسليم، تصميم عصري، وأداء عالي يضمن نمو مبيعاتك.',
+      heroBtn1: 'تصفح الباقات',
+      heroBtn2: 'شاهد أعمالنا',
+      stat1Num: '+350',
+      stat1Label: 'موقع تم تسليمه',
+      stat2Num: '98%',
+      stat2Label: 'رضا العملاء',
+      stat3Num: '48 ساعة',
+      stat3Label: 'متوسط التسليم',
+      servicesTag: 'خدماتنا',
+      servicesTitle: 'كل ما تحتاجه لموقع ينجح',
+      servicesDesc: 'نقدم حلولاً متكاملة تناسب مختلف أحجام المشاريع',
+      packagesTag: 'الباقات',
+      packagesTitle: 'اختر الباقة المناسبة لك',
+      packagesDesc: 'أسعار واضحة وشفافة بدون رسوم مخفية',
+      pkg1Name: 'الأساسية',
+      pkg1Desc: 'مثالية للمشاريع الناشئة',
+      pkg1Price: '1,499',
+      pkg1Features: 'موقع من 5 صفحات|تصميم متجاوب|نموذج تواصل|ربط واتساب|تسليم خلال 5 أيام',
+      pkg2Name: 'النمو',
+      pkg2Desc: 'للمتاجر والمشاريع الجادة',
+      pkg2Price: '3,499',
+      pkg2Features: 'متجر إلكتروني كامل|بوابات دفع متعددة|لوحة تحكم متقدمة|تحسين SEO أساسي|دعم فني 3 أشهر|تسليم خلال 10 أيام',
+      pkg3Name: 'الاحترافية',
+      pkg3Desc: 'للشركات والعلامات التجارية',
+      pkg3Price: '7,999',
+      pkg3Features: 'تصميم مخصص 100%|متجر + نظام حجوزات|تطبيقات ويب متقدمة|SEO احترافي كامل|دعم فني سنة كاملة|تدريب على الإدارة',
+      portfolioTag: 'أعمالنا',
+      portfolioTitle: 'نماذج من مواقعنا',
+      portfolioDesc: 'مشاريع حقيقية ساعدنا عملاءنا على النمو من خلالها',
+      whyTag: 'لماذا نماء؟',
+      whyTitle: 'نساعدك تنمو بثقة',
+      whyText: 'في نماء نؤمن أن الموقع الإلكتروني ليس مجرد واجهة، بل أداة نمو حقيقية لعملك. لذلك نركز على الجودة، السرعة، والتجربة التي تحول الزائر إلى عميل.',
+      ctaTitle: 'جاهز تبدأ نمو مشروعك؟',
+      ctaDesc: 'تواصل معنا الآن واحصل على استشارة مجانية لتحديد أفضل حل لموقعك',
+      ctaBtn: 'ابدأ الآن مجاناً',
+      contactTag: 'تواصل معنا',
+      contactTitle: 'لنبدأ مشروعك معاً',
+      contactDesc: 'أرسل طلبك وسنتواصل معك خلال ساعات',
+      contactPhone: '+966 50 000 0000',
+      contactEmail: 'info@namaa.sa',
+      contactLocation: 'الرياض، المملكة العربية السعودية',
+      contactHours: 'السبت - الخميس: 9 ص - 6 م',
+      footerDesc: 'منصة متخصصة في تصميم وبيع المواقع الإلكترونية الجاهزة والمخصصة لأصحاب المشاريع والمتاجر في الوطن العربي.',
+      footerCopyright: '© 2026 نماء. جميع الحقوق محفوظة.',
+      headerBtn: 'اطلب موقعك الآن'
+    };
+
+    const STORAGE_KEY = 'namaa_content_v1';
+    const ADMIN_PASS_KEY = 'namaa_admin_pass';
+    const DEFAULT_PASS = 'namaa2026';
+
+    function getContent() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return Object.assign({}, DEFAULT_CONTENT, JSON.parse(saved));
+      } catch (e) {}
+      return Object.assign({}, DEFAULT_CONTENT);
+    }
+
+    function saveContent(data) {
+      const merged = Object.assign({}, getContent(), data);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+      } catch (e) {
+        alert('تعذر الحفظ. تأكد أنك تفتح الملف من استضافة أو سيرفر محلي (وليس بالنقر المزدوج فقط في بعض المتصفحات).');
+      }
+      return merged;
+    }
+
+    function resetContent() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      return Object.assign({}, DEFAULT_CONTENT);
+    }
+
+    function checkAdminPass(pass) {
+      try {
+        const saved = localStorage.getItem(ADMIN_PASS_KEY) || DEFAULT_PASS;
+        return pass === saved;
+      } catch (e) {
+        return pass === DEFAULT_PASS;
+      }
+    }
+
+    function setAdminPass(newPass) {
+      try { localStorage.setItem(ADMIN_PASS_KEY, newPass); } catch (e) {}
+    }
+
+    function isLoggedIn() {
+      try { return sessionStorage.getItem('namaa_admin_logged') === '1'; }
+      catch (e) { return false; }
+    }
+
+    function setLoggedIn(val) {
+      try {
+        if (val) sessionStorage.setItem('namaa_admin_logged', '1');
+        else sessionStorage.removeItem('namaa_admin_logged');
+      } catch (e) {}
+    }
+
+    // ===== Auth =====
+    const loginScreen = document.getElementById('loginScreen');
+    const adminLayout = document.getElementById('adminLayout');
+    const loginPass = document.getElementById('loginPass');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginError = document.getElementById('loginError');
+
+    function showAdmin() {
+      loginScreen.style.display = 'none';
+      adminLayout.classList.add('active');
+      loadFormData();
+    }
+
+    function showLogin() {
+      loginScreen.style.display = 'flex';
+      adminLayout.classList.remove('active');
+      setLoggedIn(false);
+    }
+
+    if (isLoggedIn()) showAdmin();
+
+    loginBtn.addEventListener('click', doLogin);
+    loginPass.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+    function doLogin() {
+      if (checkAdminPass(loginPass.value)) {
+        setLoggedIn(true);
+        loginError.style.display = 'none';
+        showAdmin();
+      } else {
+        loginError.style.display = 'block';
+        loginPass.value = '';
+        loginPass.focus();
+      }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', showLogin);
+
+    // ===== Navigation =====
+    const panelTitles = {
+      hero: 'الصفحة الرئيسية',
+      packages: 'الباقات والأسعار',
+      sections: 'عناوين الأقسام',
+      contact: 'بيانات التواصل',
+      cta: 'دعوة للعمل والفوتر',
+      settings: 'الإعدادات'
+    };
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        const panel = item.dataset.panel;
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.getElementById('panel-' + panel).classList.add('active');
+        document.getElementById('panelTitle').textContent = panelTitles[panel] || '';
+        // Close mobile sidebar
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('overlay').classList.remove('open');
+      });
+    });
+
+    // Mobile sidebar
+    document.getElementById('mobileToggle').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('overlay').classList.toggle('open');
+    });
+    document.getElementById('overlay').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('overlay').classList.remove('open');
+    });
+
+    // ===== Load form data =====
+    function loadFormData() {
+      const c = getContent();
+      document.querySelectorAll('[data-key]').forEach(input => {
+        const key = input.dataset.key;
+        if (c[key] !== undefined) input.value = c[key];
+      });
+    }
+
+    // ===== Save =====
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      const data = {};
+      document.querySelectorAll('[data-key]').forEach(input => {
+        data[input.dataset.key] = input.value;
+      });
+      saveContent(data);
+      showToast('تم حفظ التغييرات بنجاح', 'success');
+    });
+
+    // ===== Reset =====
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (confirm('هل أنت متأكد من إعادة تعيين كل المحتوى؟')) {
+        resetContent();
+        loadFormData();
+        showToast('تم إعادة التعيين للنصوص الافتراضية', 'success');
+      }
+    });
+
+    // ===== Change password =====
+    document.getElementById('changePassBtn').addEventListener('click', () => {
+      const current = document.getElementById('currentPass').value;
+      const newP = document.getElementById('newPass').value;
+      if (!checkAdminPass(current)) {
+        showToast('كلمة المرور الحالية غير صحيحة', 'error');
+        return;
+      }
+      if (!newP || newP.length < 4) {
+        showToast('كلمة المرور الجديدة قصيرة جداً', 'error');
+        return;
+      }
+      setAdminPass(newP);
+      document.getElementById('currentPass').value = '';
+      document.getElementById('newPass').value = '';
+      showToast('تم تغيير كلمة المرور', 'success');
+    });
+
+    // ===== Toast =====
+    function showToast(msg, type) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show ' + (type || '');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+  </script>
+</body>
+</html>
