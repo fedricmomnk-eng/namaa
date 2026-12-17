@@ -286,3 +286,5 @@ async function submitLead(lead) {
   if(error) throw error;
   return true;
 }
+
+// Shared publishing integration is being configured through Supabase.
