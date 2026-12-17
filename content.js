@@ -83,8 +83,6 @@ const DEFAULT_CONTENT = {
 };
 
 const STORAGE_KEY = 'namaa_content_v1';
-const ADMIN_PASS_KEY = 'namaa_admin_pass';
-const DEFAULT_PASS = 'namaa2026';
 
 // Get content (from storage or defaults)
 function getContent() {
@@ -244,26 +242,6 @@ function applyPackage(card, name, desc, price, featuresStr) {
     ).join('');
   }
 }
-
-// Admin auth helpers
-function checkAdminPass(pass) {
-  const saved = localStorage.getItem(ADMIN_PASS_KEY) || DEFAULT_PASS;
-  return pass === saved;
-}
-
-function setAdminPass(newPass) {
-  localStorage.setItem(ADMIN_PASS_KEY, newPass);
-}
-
-function isLoggedIn() {
-  return sessionStorage.getItem('namaa_admin_logged') === '1';
-}
-
-function setLoggedIn(val) {
-  if (val) sessionStorage.setItem('namaa_admin_logged', '1');
-  else sessionStorage.removeItem('namaa_admin_logged');
-}
-
 
 // Shared content from Supabase. Local storage is only a non-authoritative fallback.
 async function loadPublishedContent() {
