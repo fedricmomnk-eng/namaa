@@ -263,3 +263,26 @@ function setLoggedIn(val) {
   if (val) sessionStorage.setItem('namaa_admin_logged', '1');
   else sessionStorage.removeItem('namaa_admin_logged');
 }
+
+
+// Shared content from Supabase. Local storage is only a non-authoritative fallback.
+async function loadPublishedContent() {
+  if (!window.namaaSupabase) { applyContent(); return getContent(); }
+  const { data, error } = await window.namaaSupabase.from('site_content').select('content').eq('id','main').maybeSingle();
+  if (error) { console.error('NAMAA CMS:', error.message); applyContent(); return getContent(); }
+  if (data?.content) {
+    const merged={...DEFAULT_CONTENT,...data.content};
+    try { localStorage.setItem(STORAGE_KEY,JSON.stringify(merged)); } catch (_) {}
+    applyContent(); return merged;
+  }
+  applyContent(); return getContent();
+}
+async function submitLead(lead) {
+  if (!window.namaaSupabase) throw new Error('نظام استقبال الطلبات غير مهيأ.');
+  const {error}=await window.namaaSupabase.from('leads').insert([{
+    name:lead.name, phone:lead.phone, email:lead.email||null,
+    package:lead.package||null, message:lead.message||null
+  }]);
+  if(error) throw error;
+  return true;
+}
