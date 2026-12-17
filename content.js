@@ -126,14 +126,21 @@ function applyContent() {
   setText('.hero-badge', c.heroBadge);
   const heroTitle = document.querySelector('.hero-title');
   if (heroTitle) {
-    heroTitle.innerHTML = `${c.heroTitle}<br /><span class="highlight">${c.heroHighlight}</span>`;
+    heroTitle.replaceChildren(document.createTextNode(c.heroTitle));
+    heroTitle.appendChild(document.createElement('br'));
+    const highlight = document.createElement('span');
+    highlight.className = 'highlight';
+    highlight.textContent = c.heroHighlight;
+    heroTitle.appendChild(highlight);
   }
   setText('.hero-desc', c.heroDesc);
 
   const heroBtns = document.querySelectorAll('.hero-actions .btn');
   if (heroBtns[0]) {
     const svg = heroBtns[0].querySelector('svg');
-    heroBtns[0].innerHTML = c.heroBtn1 + (svg ? svg.outerHTML : '');
+    const icon = svg ? svg.cloneNode(true) : null;
+    heroBtns[0].textContent = c.heroBtn1;
+    if (icon) heroBtns[0].appendChild(icon);
   }
   if (heroBtns[1]) heroBtns[1].textContent = c.heroBtn2;
 
@@ -158,13 +165,14 @@ function applyContent() {
   // Update select options in contact form
   const pkgSelect = document.getElementById('package');
   if (pkgSelect) {
-    pkgSelect.innerHTML = `
-      <option value="">اختر الباقة</option>
-      <option value="basic">${c.pkg1Name} — ${c.pkg1Price} ر.س</option>
-      <option value="growth">${c.pkg2Name} — ${c.pkg2Price} ر.س</option>
-      <option value="premium">${c.pkg3Name} — ${c.pkg3Price} ر.س</option>
-      <option value="custom">طلب مخصص</option>
-    `;
+    pkgSelect.replaceChildren();
+    [['','اختر الباقة'],['basic',c.pkg1Name+' — '+c.pkg1Price+' ر.س'],
+     ['growth',c.pkg2Name+' — '+c.pkg2Price+' ر.س'],
+     ['premium',c.pkg3Name+' — '+c.pkg3Price+' ر.س'],['custom','طلب مخصص']]
+      .forEach(([value,label]) => {
+        const option=document.createElement('option');
+        option.value=value; option.textContent=label; pkgSelect.appendChild(option);
+      });
   }
 
   // Portfolio header
@@ -234,12 +242,13 @@ function applyPackage(card, name, desc, price, featuresStr) {
 
   const features = featuresStr.split('|').filter(Boolean);
   const list = card.querySelector('.package-features');
-  if (list && features.length) {
-    // Keep disabled items if any, update the rest
-    const checkSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
-    list.innerHTML = features.map(f =>
-      `<li>${checkSvg}${f.trim()}</li>`
-    ).join('');
+  if (list) {
+    list.replaceChildren();
+    features.forEach(feature => {
+      const item=document.createElement('li');
+      item.textContent='✓ '+feature.trim();
+      list.appendChild(item);
+    });
   }
 }
 
