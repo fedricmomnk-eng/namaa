@@ -52,7 +52,7 @@ loginPass.addEventListener('keydown',e=>{if(e.key==='Enter')loginBtn.click();});
 document.getElementById('logoutBtn').addEventListener('click',async()=>{
  await namaaSupabase.auth.signOut();showLogin();
 });
-const titles={hero:'الصفحة الرئيسية',packages:'الباقات والأسعار',sections:'عناوين الأقسام',contact:'بيانات التواصل',cta:'دعوة للعمل والفوتر',settings:'الإعدادات'};
+const titles={hero:'الصفحة الرئيسية',packages:'الباقات والأسعار',sections:'عناوين الأقسام',contact:'بيانات التواصل',cta:'دعوة للعمل والفوتر',settings:'الإعدادات',leads:'طلبات العملاء'};
 document.querySelectorAll('.nav-item').forEach(item=>item.addEventListener('click',()=>{
  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
  item.classList.add('active');
@@ -60,6 +60,7 @@ document.querySelectorAll('.nav-item').forEach(item=>item.addEventListener('clic
  const panel=item.dataset.panel;
  document.getElementById('panel-'+panel)?.classList.add('active');
  document.getElementById('panelTitle').textContent=titles[panel]||'';
+ if(panel==='leads') loadLeads();
  document.getElementById('sidebar').classList.remove('open');
  document.getElementById('overlay').classList.remove('open');
 }));
@@ -103,3 +104,29 @@ document.getElementById('changePassBtn').addEventListener('click',async()=>{
  toast('تم تحديث كلمة مرور حساب الإدارة');
 });
 checkSession();
+
+async function loadLeads(){
+ const host=document.getElementById('leadsList');
+ host.textContent='جارٍ تحميل الطلبات...';
+ const {data,error}=await namaaSupabase.from('leads').select('id,name,phone,email,package,message,status,created_at').order('created_at',{ascending:false}).limit(100);
+ if(error){host.textContent='تعذر تحميل الطلبات: '+error.message;return;}
+ if(!data.length){host.textContent='لا توجد طلبات حتى الآن.';return;}
+ host.replaceChildren();
+ data.forEach(lead=>{
+  const card=document.createElement('article');
+  card.style.cssText='border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin:12px 0;background:#fff';
+  const heading=document.createElement('strong');heading.textContent=lead.name+' — '+lead.phone;card.appendChild(heading);
+  const details=document.createElement('p');details.style.cssText='margin:8px 0;color:#526273;white-space:pre-wrap';
+  details.textContent=[lead.email||'',lead.package?'الباقة: '+lead.package:'',lead.message||'',new Date(lead.created_at).toLocaleString('ar')].filter(Boolean).join('\n');
+  card.appendChild(details);
+  const status=document.createElement('select');
+  [['new','جديد'],['contacted','تم التواصل'],['closed','مغلق']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;status.appendChild(option);});
+  status.value=lead.status;status.addEventListener('change',async()=>{
+   const {error}=await namaaSupabase.from('leads').update({status:status.value}).eq('id',lead.id);
+   if(error){toast('تعذر تحديث الحالة: '+error.message,'error');status.value=lead.status;}
+   else lead.status=status.value;
+  });
+  card.appendChild(status);host.appendChild(card);
+ });
+}
+document.getElementById('refreshLeadsBtn')?.addEventListener('click',loadLeads);
