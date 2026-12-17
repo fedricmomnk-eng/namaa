@@ -1,7 +1,5 @@
 // Apply saved content from admin panel
-if (typeof applyContent === 'function') {
-  applyContent();
-}
+if (typeof loadPublishedContent === 'function') loadPublishedContent();
 
 // Header scroll effect
 const header = document.getElementById('header');
@@ -48,32 +46,25 @@ window.addEventListener('scroll', () => {
   });
 });
 
-// Contact form
+// Contact form: store real requests in Supabase
 const contactForm = document.getElementById('contactForm');
-contactForm.addEventListener('submit', (e) => {
+if (contactForm) contactForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  
-  const btn = contactForm.querySelector('button[type="submit"]');
-  const originalText = btn.textContent;
-  btn.textContent = 'جاري الإرسال...';
-  btn.disabled = true;
-  btn.style.opacity = '0.7';
-
-  // Simulate form submission
-  setTimeout(() => {
-    btn.textContent = 'تم الإرسال بنجاح ✓';
-    btn.style.background = '#14B8A6';
-    btn.style.borderColor = '#14B8A6';
-    
-    setTimeout(() => {
-      btn.textContent = originalText;
-      btn.disabled = false;
-      btn.style.opacity = '1';
-      btn.style.background = '';
-      btn.style.borderColor = '';
-      contactForm.reset();
-    }, 2500);
-  }, 1200);
+  const btn=contactForm.querySelector('button[type="submit"]');
+  const original=btn.textContent; btn.disabled=true; btn.textContent='جاري إرسال الطلب...';
+  try {
+    await submitLead({
+      name:contactForm.querySelector('[name="name"]').value.trim(),
+      phone:contactForm.querySelector('[name="phone"]').value.trim(),
+      email:contactForm.querySelector('[name="email"]').value.trim(),
+      package:contactForm.querySelector('[name="package"]').value,
+      message:contactForm.querySelector('[name="message"]').value.trim()
+    });
+    btn.textContent='تم استلام طلبك بنجاح ✓'; contactForm.reset();
+  } catch(err) {
+    console.error(err); btn.textContent='تعذر الإرسال — حاول مرة أخرى';
+    alert(err.message || 'تعذر إرسال الطلب. حاول مرة أخرى.');
+  } finally { setTimeout(()=>{btn.textContent=original;btn.disabled=false;},3000); }
 });
 
 // Smooth reveal animations
