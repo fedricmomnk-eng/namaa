@@ -37,3 +37,25 @@
     document.querySelectorAll('.reveal-3d').forEach(item => item.classList.add('is-visible'));
   }
 })();
+
+/* Reliable in-page navigation for desktop, tablet and mobile */
+(() => {
+  const header = document.getElementById('header');
+  const nav = document.getElementById('nav');
+  const menuToggle = document.getElementById('menuToggle');
+  document.addEventListener('click', event => {
+    const link = event.target.closest('.nav-link[href^="#"]');
+    if (!link) return;
+    const id = decodeURIComponent(link.getAttribute('href').slice(1));
+    const target = document.getElementById(id);
+    if (!target) return;
+    event.preventDefault();
+    const headerHeight = header ? header.getBoundingClientRect().height : 0;
+    const top = target.getBoundingClientRect().top + window.pageYOffset - headerHeight - 12;
+    window.history.replaceState(null, '', '#' + encodeURIComponent(id));
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    nav?.classList.remove('open');
+    menuToggle?.classList.remove('active');
+    document.querySelectorAll('.nav-link').forEach(item => item.classList.toggle('active', item === link));
+  }, true);
+})();
