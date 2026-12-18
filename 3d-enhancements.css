@@ -96,3 +96,26 @@ body { isolation: isolate; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
   .reveal-3d { opacity: 1; transform: none; }
 }
+
+/* Navigation safety fix: keep fixed header independent from 3D perspective */
+html { perspective: none; scroll-behavior: smooth; }
+.header {
+  transform: none !important;
+  perspective: none !important;
+  transform-style: flat !important;
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 2000;
+  pointer-events: auto;
+}
+.header .header-inner,
+.header .nav,
+.header .nav-link,
+.header .header-actions,
+.header .menu-toggle {
+  pointer-events: auto;
+}
+section[id] { scroll-margin-top: 90px; }
+.hero { scroll-margin-top: 72px; }
+.nav { position: relative; z-index: 2001; }
+.nav-link { position: relative; z-index: 2002; cursor: pointer; }
