@@ -227,7 +227,7 @@
       toggle.append(visible,document.createTextNode('ظاهر'));
       const save=button('حفظ','btn-primary',async()=>{
         const next=order.value.trim();
-        if(!/^\\d+$/.test(next)||Number(next)<1||Number(next)>99){
+        if(!/^\d+$/.test(next)||!Number.isInteger(Number(next))||Number(next)<1||Number(next)>99){
           toast('اكتب رقمًا من 1 إلى 99','error');order.focus();return;
         }
         save.disabled=true;
