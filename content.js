@@ -252,55 +252,9 @@ function applyPackage(card, name, desc, price, featuresStr) {
   }
 }
 
-// Apply section visibility and ordering configured from the admin dashboard.
-async function loadPublishedSectionSettings() {
-  if (!window.namaaSupabase) return;
-  const { data, error } = await window.namaaSupabase
-    .from('site_sections')
-    .select('section_key, sort_order, is_visible')
-    .order('sort_order', { ascending: true });
-  if (error) {
-    console.error('NAMAA section settings:', error.message);
-    return;
-  }
-  if (!Array.isArray(data) || !data.length) return;
-
-  const selectors = {
-    hero: '#home',
-    services: '#services',
-    packages: '#packages',
-    portfolio: '#portfolio',
-    why: '#why',
-    cta: '.cta',
-    contact: '#contact'
-  };
-  const configured = data
-    .map(row => ({ ...row, element: document.querySelector(selectors[row.section_key]) }))
-    .filter(row => row.element);
-
-  configured.forEach(row => {
-    row.element.hidden = row.is_visible === false;
-    row.element.style.display = row.is_visible === false ? 'none' : '';
-    document.querySelectorAll('.nav-link[href="#' + (row.section_key === 'hero' ? 'home' : row.section_key) + '"]')
-      .forEach(link => { link.closest('li')?.toggleAttribute('hidden', row.is_visible === false); });
-  });
-
-  // Reorder only the managed homepage sections, leaving header/footer and other content intact.
-  const inDomOrder = configured.map(row => row.element)
-    .sort((a, b) => a === b ? 0 :
-      (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
-  const parent = inDomOrder[0]?.parentElement;
-  if (!parent || configured.some(row => row.element.parentElement !== parent)) return;
-  const anchor = inDomOrder[inDomOrder.length - 1].nextSibling;
-  [...configured]
-    .sort((a, b) => Number(a.sort_order) - Number(b.sort_order))
-    .forEach(row => parent.insertBefore(row.element, anchor));
-}
-
 // Shared content from Supabase. Local storage is only a non-authoritative fallback.
 async function loadPublishedContent() {
   if (!window.namaaSupabase) { applyContent(); return getContent(); }
-  await loadPublishedSectionSettings();
   const { data, error } = await window.namaaSupabase.from('site_content').select('content').eq('id','main').maybeSingle();
   if (error) { console.error('NAMAA CMS:', error.message); applyContent(); return getContent(); }
   if (data?.content) {
