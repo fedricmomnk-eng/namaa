@@ -133,7 +133,8 @@
     $('#pOrder').value=row.sort_order||0;$('#pFeatured').checked=!!row.featured;
     $('#pTitle').scrollIntoView({behavior:'smooth',block:'center'});
   }
-  $('#cmsProjectForm')?.addEventListener('submit',async e=>{
+  document.addEventListener('submit',async e=>{
+    if(e.target.id!=='cmsProjectForm')return;
     e.preventDefault();
     const record={title:$('#pTitle').value.trim(),slug:$('#pSlug').value.trim().toLowerCase().replace(/[^a-z0-9-]/g,'-'),
       category:$('#pCategory').value.trim(),project_url:$('#pUrl').value.trim(),image_url:$('#pImage').value.trim(),
@@ -176,7 +177,8 @@
     $('#pgSeoTitle').value=row.seo_title||'';$('#pgSeoDescription').value=row.seo_description||'';
     $('#pgStatus').value=row.status;$('#pgTitle').scrollIntoView({behavior:'smooth',block:'center'});
   }
-  $('#cmsPageForm')?.addEventListener('submit',async e=>{
+  document.addEventListener('submit',async e=>{
+    if(e.target.id!=='cmsPageForm')return;
     e.preventDefault();
     const record={title:$('#pgTitle').value.trim(),slug:$('#pgSlug').value.trim().toLowerCase().replace(/[^a-z0-9-]/g,'-'),
       description:$('#pgDescription').value.trim(),body:$('#pgBody').value.trim(),seo_title:$('#pgSeoTitle').value.trim(),
@@ -230,7 +232,8 @@
     const input=document.createElement('input');input.type='file';input.accept='image/png,image/jpeg,image/webp,image/gif';input.id='cmsMediaFile';label.append(input);form.append(label);
     const row=document.createElement('div');row.className='full cms-toolbar';const upload=document.createElement('button');upload.type='submit';upload.className='btn btn-primary';upload.textContent='رفع الصورة';row.append(upload);form.append(row);
   }
-  $('#cmsMediaForm')?.addEventListener('submit',async e=>{
+  document.addEventListener('submit',async e=>{
+    if(e.target.id!=='cmsMediaForm')return;
     e.preventDefault();const file=$('#cmsMediaFile').files[0];if(!file)return toast('اختر صورة أولاً','error');
     if(file.size>10*1024*1024)return toast('حجم الصورة أكبر من 10MB','error');
     const ext=(file.name.split('.').pop()||'jpg').toLowerCase();const path=Date.now()+'-'+crypto.randomUUID()+'.'+ext;
