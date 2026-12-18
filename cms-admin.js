@@ -196,21 +196,54 @@
   }
 
   async function loadSections() {
-    const host=$('#cmsSectionsList');host.replaceChildren();
-    const {data,error}=await namaaSupabase.from('site_sections').select('*').order('sort_order');
+    const host=$('#cmsSectionsList');
+    host.replaceChildren();
+    const {data,error}=await namaaSupabase.from('site_sections').select('*').order('sort_order').order('section_key');
     if(error){host.textContent='خطأ تحميل الأقسام: '+error.message;return;}
-    if(!data.length){host.innerHTML='<div class="cms-empty">شغّل ملف cms-upgrade.sql أولاً.</div>';return;}
+    if(!data?.length){host.innerHTML='<div class="cms-empty">شغّل ملف cms-upgrade.sql أولاً.</div>';return;}
+    const hint=document.createElement('p');
+    hint.className='cms-muted';
+    hint.textContent='اكتب رقم ترتيب صحيحًا لكل قسم، ثم اضغط حفظ في نفس السطر. الأرقام الأصغر تظهر أولًا.';
+    host.append(hint);
     data.forEach(row=>{
       const form=document.createElement('div');form.className='cms-item';
-      const label=document.createElement('strong');label.textContent=row.label+' ('+row.section_key+')';
-      const order=document.createElement('input');order.type='number';order.value=row.sort_order;order.style.cssText='width:80px;padding:8px;border:1px solid #dbe3ec;border-radius:8px';
-      const visible=document.createElement('input');visible.type='checkbox';visible.checked=row.is_visible;
-      const toggle=document.createElement('label');toggle.className='cms-check';toggle.append(visible,document.createTextNode('ظاهر'));
+      const label=document.createElement('strong');
+      label.textContent=row.label+' ('+row.section_key+')';
+      const order=document.createElement('input');
+      order.type='number';
+      order.inputMode='numeric';
+      order.min='1';
+      order.max='99';
+      order.step='1';
+      order.required=true;
+      order.value=Number.isInteger(Number(row.sort_order))?String(Number(row.sort_order)):'1';
+      order.setAttribute('aria-label','ترتيب قسم '+row.label);
+      order.style.cssText='width:104px;min-height:44px;padding:8px 10px;border:2px solid #cbd5e1;border-radius:9px;background:#fff;color:#102a43;font-size:18px;font-weight:700;text-align:center;direction:ltr;touch-action:manipulation';
+      const visible=document.createElement('input');
+      visible.type='checkbox';
+      visible.checked=Boolean(row.is_visible);
+      visible.setAttribute('aria-label','إظهار قسم '+row.label);
+      const toggle=document.createElement('label');toggle.className='cms-check';
+      toggle.append(visible,document.createTextNode('ظاهر'));
       const save=button('حفظ','btn-primary',async()=>{
-        const {error}=await namaaSupabase.from('site_sections').update({sort_order:Number(order.value)||0,is_visible:visible.checked,updated_at:new Date().toISOString()}).eq('section_key',row.section_key);
-        if(error)toast(error.message,'error');else toast('تم تحديث ترتيب وظهور الأقسام');
+        const next=order.value.trim();
+        if(!/^\\d+$/.test(next)||Number(next)<1||Number(next)>99){
+          toast('اكتب رقمًا من 1 إلى 99','error');order.focus();return;
+        }
+        save.disabled=true;
+        const {error}=await namaaSupabase.from('site_sections').update({
+          sort_order:Number(next),
+          is_visible:visible.checked,
+          updated_at:new Date().toISOString()
+        }).eq('section_key',row.section_key);
+        save.disabled=false;
+        if(error){toast('تعذر حفظ القسم: '+error.message,'error');return;}
+        toast('تم حفظ '+row.label+' بنجاح');
+        await loadSections();
       });
-      const right=document.createElement('div');right.className='cms-actions';right.append(order,toggle,save);form.append(label,right);host.append(form);
+      const right=document.createElement('div');right.className='cms-actions';
+      right.append(order,toggle,save);
+      form.append(label,right);host.append(form);
     });
   }
 
