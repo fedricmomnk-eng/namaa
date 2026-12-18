@@ -109,8 +109,8 @@ function resetContent() {
 }
 
 // Apply content to the main page
-function applyContent() {
-  const c = getContent();
+function applyContent(content = getContent()) {
+  const c = { ...DEFAULT_CONTENT, ...content };
 
   // Title
   document.title = c.siteTitle;
@@ -260,7 +260,7 @@ async function loadPublishedContent() {
   if (data?.content) {
     const merged={...DEFAULT_CONTENT,...data.content};
     try { localStorage.setItem(STORAGE_KEY,JSON.stringify(merged)); } catch (_) {}
-    applyContent(); return merged;
+    applyContent(merged); return merged;
   }
   applyContent(); return getContent();
 }

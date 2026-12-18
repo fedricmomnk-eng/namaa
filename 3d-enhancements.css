@@ -1,0 +1,121 @@
+/* NAMAA — immersive 3D layer (visual-only enhancement; original content and flows remain intact) */
+:root {
+  --depth-shadow: 0 28px 70px rgba(6, 24, 40, .14);
+  --depth-shadow-hover: 0 38px 90px rgba(6, 24, 40, .22);
+  --glass-line: rgba(255,255,255,.72);
+}
+html { perspective: 1400px; }
+body { isolation: isolate; }
+.header { transform: translateZ(35px); }
+.logo-icon { box-shadow: 0 9px 0 rgba(6,24,40,.13), 0 16px 28px rgba(10,37,64,.2); transform: translateZ(16px); }
+.btn { transform-style: preserve-3d; box-shadow: 0 7px 0 rgba(6,24,40,.13), 0 13px 24px rgba(10,37,64,.12); }
+.btn:hover { transform: translateY(-5px) translateZ(12px) rotateX(4deg); box-shadow: 0 11px 0 rgba(6,24,40,.1), 0 22px 34px rgba(10,37,64,.2); }
+.hero { perspective: 1200px; }
+.hero-bg { overflow: hidden; }
+.hero-bg::before,
+.hero-bg::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+.hero-bg::before {
+  width: clamp(220px, 32vw, 470px); aspect-ratio: 1;
+  top: 17%; left: 7%;
+  border-radius: 34% 66% 58% 42% / 43% 38% 62% 57%;
+  background: linear-gradient(145deg, rgba(45,212,191,.2), rgba(255,255,255,.08) 48%, rgba(10,37,64,.11));
+  border: 1px solid rgba(45,212,191,.28);
+  box-shadow: inset -24px -24px 55px rgba(10,37,64,.1), inset 18px 18px 45px rgba(255,255,255,.8), 28px 38px 75px rgba(10,37,64,.12);
+  transform: rotateX(58deg) rotateZ(-28deg) translateZ(-30px);
+  animation: namaa-float 10s ease-in-out infinite;
+}
+.hero-bg::after {
+  width: clamp(90px, 13vw, 170px); aspect-ratio: 1;
+  top: 25%; left: 22%;
+  border-radius: 28px;
+  background: linear-gradient(135deg, rgba(255,255,255,.86), rgba(45,212,191,.25));
+  border: 1px solid var(--glass-line);
+  box-shadow: inset -12px -12px 28px rgba(10,37,64,.12), 20px 25px 45px rgba(10,37,64,.13);
+  transform: rotateX(55deg) rotateY(-22deg) rotateZ(35deg);
+  animation: namaa-float-small 7s ease-in-out infinite;
+}
+.hero-content { transform-style: preserve-3d; }
+.hero-badge { box-shadow: 0 8px 0 rgba(20,184,166,.08), 0 16px 32px rgba(20,184,166,.12); transform: translateZ(28px); }
+.hero-title { text-shadow: 0 3px 0 rgba(10,37,64,.04), 0 12px 30px rgba(10,37,64,.08); transform: translateZ(24px); }
+.hero-desc { transform: translateZ(15px); }
+.hero-stats .stat { transform: translateZ(18px); }
+.section { transform-style: preserve-3d; }
+.service-card, .package-card, .portfolio-card, .why-card, .info-card, .contact-form, .cta-box {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  box-shadow: 0 12px 28px rgba(10,37,64,.055), 0 2px 5px rgba(10,37,64,.035);
+}
+.service-card, .package-card, .portfolio-card, .why-card, .info-card {
+  will-change: transform;
+  transition: transform .55s cubic-bezier(.2,.75,.2,1), box-shadow .45s ease, border-color .35s ease, background .35s ease;
+}
+.service-card:hover, .package-card:hover, .portfolio-card:hover, .why-card:hover, .info-card:hover {
+  box-shadow: var(--depth-shadow-hover);
+}
+.service-icon, .why-icon, .info-icon {
+  transform: translateZ(22px);
+  box-shadow: 0 8px 0 rgba(20,184,166,.08), 0 15px 25px rgba(10,37,64,.09);
+}
+.package-card { transform: perspective(1100px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg)); }
+.package-card.featured { box-shadow: 0 22px 55px rgba(10,37,64,.13), 0 0 0 1px rgba(45,212,191,.16); }
+.package-badge { box-shadow: 0 8px 18px rgba(20,184,166,.25); transform: translateX(-50%) translateZ(32px); }
+.portfolio-img { transform-style: preserve-3d; }
+.portfolio-placeholder { transform: translateZ(35px); filter: drop-shadow(0 12px 14px rgba(0,0,0,.18)); }
+.portfolio-img::after {
+  content: ""; position: absolute; inset: 12px; border: 1px solid rgba(255,255,255,.24);
+  border-radius: 12px; transform: translateZ(12px); pointer-events: none;
+}
+.why-card:nth-child(1), .why-card:nth-child(4) { box-shadow: 0 18px 35px rgba(6,24,40,.2), inset 0 1px rgba(255,255,255,.12); }
+.cta-box { box-shadow: 0 28px 65px rgba(6,24,40,.22), inset 0 1px rgba(255,255,255,.14); transform: translateZ(10px); }
+.contact-form { box-shadow: 0 22px 50px rgba(10,37,64,.09), inset 0 1px rgba(255,255,255,.9); }
+.form-group input, .form-group select, .form-group textarea { box-shadow: inset 0 2px 5px rgba(10,37,64,.035); }
+.footer .logo-icon { box-shadow: 0 8px 0 rgba(0,0,0,.12), 0 14px 24px rgba(0,0,0,.18); }
+.reveal-3d { opacity: 0; transform: perspective(1000px) translateY(34px) rotateX(5deg); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+.reveal-3d.is-visible { opacity: 1; transform: perspective(1000px) translateY(0) rotateX(0); }
+@keyframes namaa-float {
+  0%,100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 -22px; rotate: 5deg; }
+}
+@keyframes namaa-float-small {
+  0%,100% { translate: 0 0; }
+  50% { translate: 0 -16px; }
+}
+@media (max-width: 768px) {
+  .hero-bg::before { top: 8%; left: -12%; opacity: .72; }
+  .hero-bg::after { top: 15%; left: 12%; opacity: .65; }
+  .service-card, .package-card, .portfolio-card, .why-card, .info-card { transform: none !important; }
+  .reveal-3d { transform: translateY(20px); }
+  .reveal-3d.is-visible { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+  .reveal-3d { opacity: 1; transform: none; }
+}
+
+/* Navigation safety fix: keep fixed header independent from 3D perspective */
+html { perspective: none; scroll-behavior: smooth; }
+.header {
+  transform: none !important;
+  perspective: none !important;
+  transform-style: flat !important;
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 2000;
+  pointer-events: auto;
+}
+.header .header-inner,
+.header .nav,
+.header .nav-link,
+.header .header-actions,
+.header .menu-toggle {
+  pointer-events: auto;
+}
+section[id] { scroll-margin-top: 90px; }
+.hero { scroll-margin-top: 72px; }
+.nav { position: relative; z-index: 2001; }
+.nav-link { position: relative; z-index: 2002; cursor: pointer; }
