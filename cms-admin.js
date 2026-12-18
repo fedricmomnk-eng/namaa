@@ -86,7 +86,8 @@
   function showPanel(id,label) {
     $$('.sidebar-nav .nav-item').forEach(x=>x.classList.toggle('active',x.dataset.panel===id));
     $$('.main-content .panel, .main-content .cms-panel').forEach(x=>x.classList.remove('active'));
-    const old=$('#panel-'+id), fresh=$('#cms-panel-'+id);
+    const cmsId=id.replace(/^cms-/, '');
+    const old=$('#panel-'+id), fresh=$('#cms-panel-'+cmsId);
     if(old)old.classList.add('active');if(fresh)fresh.classList.add('active');
     $('#panelTitle').textContent=label;
     $('#sidebar')?.classList.remove('open');$('#overlay')?.classList.remove('open');
