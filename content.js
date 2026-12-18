@@ -300,6 +300,7 @@ async function loadPublishedSectionSettings() {
 // Shared content from Supabase. Local storage is only a non-authoritative fallback.
 async function loadPublishedContent() {
   if (!window.namaaSupabase) { applyContent(); return getContent(); }
+  await loadPublishedSectionSettings();
   const { data, error } = await window.namaaSupabase.from('site_content').select('content').eq('id','main').maybeSingle();
   if (error) { console.error('NAMAA CMS:', error.message); applyContent(); return getContent(); }
   if (data?.content) {
