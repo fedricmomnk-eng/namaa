@@ -286,12 +286,12 @@ async function loadPublishedSectionSettings() {
   });
 
   // Reorder only the managed homepage sections, leaving header/footer and other content intact.
-  const first = configured
-    .map(row => row.element)
-    .sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)[0];
-  const parent = first?.parentElement;
+  const inDomOrder = configured.map(row => row.element)
+    .sort((a, b) => a === b ? 0 :
+      (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  const parent = inDomOrder[0]?.parentElement;
   if (!parent || configured.some(row => row.element.parentElement !== parent)) return;
-  const anchor = first;
+  const anchor = inDomOrder[inDomOrder.length - 1].nextSibling;
   [...configured]
     .sort((a, b) => Number(a.sort_order) - Number(b.sort_order))
     .forEach(row => parent.insertBefore(row.element, anchor));
