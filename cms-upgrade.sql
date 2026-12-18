@@ -120,3 +120,8 @@ with check (bucket_id = 'namaa-media' and public.is_namaa_admin());
 drop policy if exists "Admins delete NAMAA media" on storage.objects;
 create policy "Admins delete NAMAA media" on storage.objects
 for delete to authenticated using (bucket_id = 'namaa-media' and public.is_namaa_admin());
+
+-- Public visitors must be able to read the website copy saved by the admin.
+drop policy if exists "Public reads NAMAA site content" on public.site_content;
+create policy "Public reads NAMAA site content" on public.site_content
+for select to anon, authenticated using (true);
