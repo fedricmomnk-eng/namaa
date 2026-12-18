@@ -3,12 +3,16 @@
   const node = (tag, cls, text) => { const el=document.createElement(tag); if(cls)el.className=cls; if(text!==undefined)el.textContent=String(text??''); return el; };
   async function start() {
     const db=window.namaaSupabase;
-    if(!db){console.error('NAMAA CMS: Supabase client is unavailable.');return;}
-    const jobs=[];
     const grid=$('#portfolio .portfolio-grid');
+    if(!db){
+      console.error('NAMAA CMS: Supabase client is unavailable.');
+      if(grid){grid.replaceChildren(node('p','portfolio-empty','تعذر تحميل المشاريع: اتصال قاعدة البيانات غير مهيأ.'));}
+      return;
+    }
+    const jobs=[];
     if(grid) jobs.push((async()=>{
       const {data,error}=await db.from('projects').select('title,category,description,image_url,project_url,featured').eq('status','published').order('sort_order').order('created_at',{ascending:false});
-      if(error){console.error('NAMAA projects:',error.message);return;}
+      if(error){console.error('NAMAA projects:',error.message);grid.replaceChildren(node('p','portfolio-empty','تعذر تحميل المشاريع حاليًا. راجع إعدادات قاعدة البيانات والصلاحيات.'));return;}
       grid.replaceChildren();
       if(!data?.length){grid.append(node('p','portfolio-empty','نعمل حاليًا على إضافة مشاريعنا الجديدة.'));return;}
       data.forEach(project=>{
