@@ -28,18 +28,25 @@
       const map={hero:$('.hero'),services:$('#services'),packages:$('#packages'),portfolio:$('#portfolio'),why:$('#why'),cta:$('.cta'),contact:$('#contact')};
       data.forEach(row=>{
         const el=map[row.section_key];
-        if(el){
-          const visible=Boolean(row.is_visible);
-          el.hidden=!visible;
-          // Some site styles define display on sections and can override the browser's [hidden] rule.
-          el.style.display=visible?'':'none';
-          // Keep every in-page navigation link consistent with the section visibility.
-          document.querySelectorAll('a[href="#'+row.section_key+'"]').forEach(link=>{
-            link.hidden=!visible;
-            link.style.display=visible?'':'none';
-            link.setAttribute('aria-hidden',String(!visible));
-            if(!visible) link.setAttribute('tabindex','-1');
-            else link.removeAttribute('tabindex');
+        if(!el)return;
+        const visible=Boolean(row.is_visible);
+        el.hidden=!visible;
+        if(visible) el.style.removeProperty('display');
+        else el.style.setProperty('display','none','important');
+        // Match navigation by the actual section ID, not by the database key.
+        // This covers header links, CTA buttons and footer links.
+        if(el.id){
+          document.querySelectorAll('a[href]').forEach(link=>{
+            let target=null;
+            try { target=new URL(link.getAttribute('href'),document.baseURI); } catch {}
+            if(target && target.hash==='#'+el.id && target.origin===location.origin && target.pathname===location.pathname){
+              link.hidden=!visible;
+              if(visible) link.style.removeProperty('display');
+              else link.style.setProperty('display','none','important');
+              link.setAttribute('aria-hidden',String(!visible));
+              if(!visible) link.setAttribute('tabindex','-1');
+              else link.removeAttribute('tabindex');
+            }
           });
         }
       });
