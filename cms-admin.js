@@ -121,7 +121,7 @@
     addInput(form,'التصنيف','pCategory');addInput(form,'رابط المشروع','pUrl','url');
     addInput(form,'رابط الصورة','pImage','url','',true,'الصق رابط الصورة من مكتبة الوسائط');
     addInput(form,'وصف المشروع','pDescription','textarea','',true);
-    const status=document.createElement('label');status.innerHTML='<span>حالة المشروع</span><select id="pStatus"><option value="draft">مسودة</option><option value="published">منشور</option></select>';form.append(status);
+    const status=document.createElement('label');status.innerHTML='<span>حالة المشروع</span><select id="pStatus"><option value="draft">مسودة</option><option value="published">منشور</option></select><small class="cms-muted">المشروع بحالة «مسودة» لن يظهر في معرض الأعمال. اختر «منشور» ليظهر للزوار.</small>';form.append(status);
     addInput(form,'ترتيب العرض','pOrder','number','0');
     const featured=document.createElement('label');featured.className='cms-check';featured.innerHTML='<input id="pFeatured" type="checkbox"> مشروع مميز';form.append(featured);
     addActions(form,'حفظ المشروع');
