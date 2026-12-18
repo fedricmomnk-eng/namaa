@@ -26,7 +26,23 @@
       if(error){console.error('NAMAA sections:',error.message);return;}
       if(!data?.length)return;
       const map={hero:$('.hero'),services:$('#services'),packages:$('#packages'),portfolio:$('#portfolio'),why:$('#why'),cta:$('.cta'),contact:$('#contact')};
-      data.forEach(row=>{const el=map[row.section_key];if(el)el.hidden=!row.is_visible;});
+      data.forEach(row=>{
+        const el=map[row.section_key];
+        if(el){
+          const visible=Boolean(row.is_visible);
+          el.hidden=!visible;
+          // Some site styles define display on sections and can override the browser's [hidden] rule.
+          el.style.display=visible?'':'none';
+          // Keep every in-page navigation link consistent with the section visibility.
+          document.querySelectorAll('a[href="#'+row.section_key+'"]').forEach(link=>{
+            link.hidden=!visible;
+            link.style.display=visible?'':'none';
+            link.setAttribute('aria-hidden',String(!visible));
+            if(!visible) link.setAttribute('tabindex','-1');
+            else link.removeAttribute('tabindex');
+          });
+        }
+      });
       const ordered=data.map(row=>map[row.section_key]).filter(Boolean);
       if(ordered.length>1){
         const parent=ordered[0].parentElement;
