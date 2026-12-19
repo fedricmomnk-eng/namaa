@@ -284,6 +284,13 @@
     if(error)throw error;
     return data?.content||{};
   }
+  function legacyPackages(content){
+    return [
+      {id:'legacy-1',name:content.pkg1Name||DEFAULT_CONTENT.pkg1Name,price:content.pkg1Price||DEFAULT_CONTENT.pkg1Price,description:content.pkg1Desc||DEFAULT_CONTENT.pkg1Desc,features:(content.pkg1Features||DEFAULT_CONTENT.pkg1Features).split('|'),sort_order:1,featured:false,visible:true},
+      {id:'legacy-2',name:content.pkg2Name||DEFAULT_CONTENT.pkg2Name,price:content.pkg2Price||DEFAULT_CONTENT.pkg2Price,description:content.pkg2Desc||DEFAULT_CONTENT.pkg2Desc,features:(content.pkg2Features||DEFAULT_CONTENT.pkg2Features).split('|'),sort_order:2,featured:true,visible:true},
+      {id:'legacy-3',name:content.pkg3Name||DEFAULT_CONTENT.pkg3Name,price:content.pkg3Price||DEFAULT_CONTENT.pkg3Price,description:content.pkg3Desc||DEFAULT_CONTENT.pkg3Desc,features:(content.pkg3Features||DEFAULT_CONTENT.pkg3Features).split('|'),sort_order:3,featured:false,visible:true}
+    ];
+  }
   function buildPackageForm(){
     const form=$('#cmsPackagesForm');form.replaceChildren();editingPackage=null;
     const h=document.createElement('h3');h.className='full';h.textContent='إضافة باقة جديدة';form.append(h);
@@ -317,7 +324,7 @@
     if(!Number.isInteger(sort_order)||sort_order<1||sort_order>99){toast('الترتيب يجب أن يكون من 1 إلى 99','error');return;}
     if(!features.length){toast('أضف ميزة واحدة على الأقل','error');return;}
     try{
-      const content=await readSiteContent(),packages=Array.isArray(content.packages)?content.packages:[];
+      const content=await readSiteContent(),packages=Array.isArray(content.packages)?content.packages:legacyPackages(content);
       const record={id:editingPackage||('pkg-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36))),
         name,price,description:$('#pkgDescription').value.trim(),features,sort_order,
         featured:$('#pkgFeatured').checked,visible:$('#pkgVisible').checked};
@@ -332,14 +339,9 @@
     const host=$('#cmsPackagesList');host.replaceChildren();
     try{
       const content=await readSiteContent();
-      let rows=Array.isArray(content.packages)?content.packages:null;
-      if(!rows){
-        rows=[
-          {id:'legacy-1',name:content.pkg1Name||DEFAULT_CONTENT.pkg1Name,price:content.pkg1Price||DEFAULT_CONTENT.pkg1Price,description:content.pkg1Desc||DEFAULT_CONTENT.pkg1Desc,features:(content.pkg1Features||DEFAULT_CONTENT.pkg1Features).split('|'),sort_order:1,featured:false,visible:true,legacy:true},
-          {id:'legacy-2',name:content.pkg2Name||DEFAULT_CONTENT.pkg2Name,price:content.pkg2Price||DEFAULT_CONTENT.pkg2Price,description:content.pkg2Desc||DEFAULT_CONTENT.pkg2Desc,features:(content.pkg2Features||DEFAULT_CONTENT.pkg2Features).split('|'),sort_order:2,featured:true,visible:true,legacy:true},
-          {id:'legacy-3',name:content.pkg3Name||DEFAULT_CONTENT.pkg3Name,price:content.pkg3Price||DEFAULT_CONTENT.pkg3Price,description:content.pkg3Desc||DEFAULT_CONTENT.pkg3Desc,features:(content.pkg3Features||DEFAULT_CONTENT.pkg3Features).split('|'),sort_order:3,featured:false,visible:true,legacy:true}
-        ];
-      }
+      const legacy=!Array.isArray(content.packages);
+      const rows=legacy?legacyPackages(content):content.packages;
+      if(legacy)rows.forEach(row=>row.legacy=true);
       rows.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
       if(!rows.length){host.innerHTML='<div class="cms-empty">لا توجد باقات. أضف أول باقة من النموذج.</div>';return;}
       rows.forEach(row=>{
@@ -355,14 +357,7 @@
     if(!confirm('حذف الباقة «'+row.name+'» من الموقع نهائيًا؟'))return;
     try{
       const content=await readSiteContent();
-      let packages=Array.isArray(content.packages)?content.packages:null;
-      if(!packages){
-        packages=[
-          {id:'legacy-1',name:content.pkg1Name||DEFAULT_CONTENT.pkg1Name,price:content.pkg1Price||DEFAULT_CONTENT.pkg1Price,description:content.pkg1Desc||DEFAULT_CONTENT.pkg1Desc,features:(content.pkg1Features||DEFAULT_CONTENT.pkg1Features).split('|'),sort_order:1,featured:false,visible:true},
-          {id:'legacy-2',name:content.pkg2Name||DEFAULT_CONTENT.pkg2Name,price:content.pkg2Price||DEFAULT_CONTENT.pkg2Price,description:content.pkg2Desc||DEFAULT_CONTENT.pkg2Desc,features:(content.pkg2Features||DEFAULT_CONTENT.pkg2Features).split('|'),sort_order:2,featured:true,visible:true},
-          {id:'legacy-3',name:content.pkg3Name||DEFAULT_CONTENT.pkg3Name,price:content.pkg3Price||DEFAULT_CONTENT.pkg3Price,description:content.pkg3Desc||DEFAULT_CONTENT.pkg3Desc,features:(content.pkg3Features||DEFAULT_CONTENT.pkg3Features).split('|'),sort_order:3,featured:false,visible:true}
-        ];
-      }
+      const packages=Array.isArray(content.packages)?content.packages:legacyPackages(content);
       const next=packages.filter(x=>x.id!==row.id);
       const {error}=await namaaSupabase.from('site_content').upsert({id:'main',content:{...content,packages:next},updated_at:new Date().toISOString()});
       if(error)throw error;toast('تم حذف الباقة');await loadPackages();
