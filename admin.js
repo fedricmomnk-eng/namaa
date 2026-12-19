@@ -103,6 +103,13 @@ document.getElementById('changePassBtn').addEventListener('click',async()=>{
  document.getElementById('newPass').value='';
  toast('تم تحديث كلمة مرور حساب الإدارة');
 });
+// Keep the admin UI in sync with Supabase session changes.
+namaaSupabase?.auth.onAuthStateChange((event, session) => {
+ if(event==='SIGNED_OUT' || !session){
+  if(adminLayout.classList.contains('active')) showLogin();
+ }
+});
+
 checkSession();
 
 async function loadLeads(){
