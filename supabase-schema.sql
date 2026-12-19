@@ -28,11 +28,17 @@ alter table public.admin_users enable row level security;
 alter table public.leads enable row level security;
 
 create or replace function public.is_namaa_admin()
-returns boolean language sql stable security definer set search_path = public
-as $$ select exists (select 1 from public.admin_users where user_id = auth.uid()); $$;
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog
+as $ select exists (select 1 from public.admin_users where user_id = auth.uid()); $;
 
-revoke all on function public.is_namaa_admin() from public;
-grant execute on function public.is_namaa_admin() to anon, authenticated;
+-- The lookup table is only accessed by the SECURITY DEFINER function.
+revoke all on table public.admin_users from anon, authenticated;
+revoke all on function public.is_namaa_admin() from public, anon;
+grant execute on function public.is_namaa_admin() to authenticated, service_role;
 
 drop policy if exists "Published content is public" on public.site_content;
 create policy "Published content is public" on public.site_content
