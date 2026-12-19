@@ -42,8 +42,11 @@ alter table public.cms_pages enable row level security;
 alter table public.site_sections enable row level security;
 
 drop policy if exists "Public reads published projects" on public.projects;
+drop policy if exists "Admins read all projects" on public.projects;
 create policy "Public reads published projects" on public.projects
-for select to anon, authenticated using (status = 'published' or public.is_namaa_admin());
+for select to anon, authenticated using (status = 'published');
+create policy "Admins read all projects" on public.projects
+for select to authenticated using (public.is_namaa_admin());
 
 drop policy if exists "Admins insert projects" on public.projects;
 create policy "Admins insert projects" on public.projects
@@ -58,8 +61,11 @@ create policy "Admins delete projects" on public.projects
 for delete to authenticated using (public.is_namaa_admin());
 
 drop policy if exists "Public reads published pages" on public.cms_pages;
+drop policy if exists "Admins read all pages" on public.cms_pages;
 create policy "Public reads published pages" on public.cms_pages
-for select to anon, authenticated using (status = 'published' or public.is_namaa_admin());
+for select to anon, authenticated using (status = 'published');
+create policy "Admins read all pages" on public.cms_pages
+for select to authenticated using (public.is_namaa_admin());
 
 drop policy if exists "Admins insert pages" on public.cms_pages;
 create policy "Admins insert pages" on public.cms_pages
