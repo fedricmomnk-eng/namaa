@@ -52,7 +52,7 @@ loginPass.addEventListener('keydown',e=>{if(e.key==='Enter')loginBtn.click();});
 document.getElementById('logoutBtn').addEventListener('click',async()=>{
  await namaaSupabase.auth.signOut();showLogin();
 });
-const titles={hero:'الصفحة الرئيسية',packages:'الباقات والأسعار',sections:'عناوين الأقسام',contact:'بيانات التواصل',cta:'دعوة للعمل والفوتر',settings:'الإعدادات',leads:'طلبات العملاء','cms-projects':'المشاريع','cms-pages':'الصفحات','cms-sections':'ترتيب الأقسام','cms-media':'مكتبة الوسائط'};
+const titles={hero:'الصفحة الرئيسية',sections:'عناوين الأقسام',contact:'بيانات التواصل',cta:'دعوة للعمل والفوتر',settings:'الإعدادات',leads:'طلبات العملاء','cms-projects':'المشاريع','cms-pages':'الصفحات','cms-sections':'ترتيب الأقسام','cms-media':'مكتبة الوسائط'};
 document.querySelectorAll('.nav-item').forEach(item=>item.addEventListener('click',()=>{
  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
  item.classList.add('active');
