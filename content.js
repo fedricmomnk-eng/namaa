@@ -156,23 +156,46 @@ function applyContent(content = getContent()) {
   // Packages header
   setSectionHeader('#packages', c.packagesTag, c.packagesTitle, c.packagesDesc);
 
-  // Packages data
-  const pkgCards = document.querySelectorAll('.package-card');
-  applyPackage(pkgCards[0], c.pkg1Name, c.pkg1Desc, c.pkg1Price, c.pkg1Features);
-  applyPackage(pkgCards[1], c.pkg2Name, c.pkg2Desc, c.pkg2Price, c.pkg2Features);
-  applyPackage(pkgCards[2], c.pkg3Name, c.pkg3Desc, c.pkg3Price, c.pkg3Features);
+  // Packages data: supports the legacy three packages and an editable dynamic list.
+  const pkgCards = document.querySelector('.packages-grid');
+  const packages = Array.isArray(c.packages) ? c.packages.filter(p=>p&&p.visible!==false).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)) : null;
+  if(pkgCards && packages){
+    pkgCards.replaceChildren();
+    packages.forEach((pkg,index)=>{
+      const card=document.createElement('article');card.className='package-card'+(pkg.featured?' featured':'');
+      if(pkg.featured){const badge=document.createElement('div');badge.className='package-badge';badge.textContent='الأكثر طلباً';card.append(badge);}
+      const header=document.createElement('div');header.className='package-header';
+      const title=document.createElement('h3');title.textContent=pkg.name||'باقة';
+      const desc=document.createElement('p');desc.className='package-desc';desc.textContent=pkg.description||'';
+      header.append(title,desc);
+      const price=document.createElement('div');price.className='package-price';
+      const currency=document.createElement('span');currency.className='currency';currency.textContent='ر.س';
+      const amount=document.createElement('span');amount.className='amount';amount.textContent=String(pkg.price??'');
+      price.append(currency,amount);
+      const list=document.createElement('ul');list.className='package-features';
+      (Array.isArray(pkg.features)?pkg.features:[]).forEach(feature=>{
+        const li=document.createElement('li');li.textContent='✓ '+feature;list.append(li);
+      });
+      const link=document.createElement('a');link.href='#contact';link.className='btn '+(pkg.featured?'btn-primary':'btn-outline')+' btn-block';link.textContent='اطلب الآن';
+      card.append(header,price,list,link);pkgCards.append(card);
+    });
+    pkgCards.style.setProperty('--package-count',String(Math.max(packages.length,1)));
+  }else{
+    applyPackage(document.querySelectorAll('.package-card')[0], c.pkg1Name, c.pkg1Desc, c.pkg1Price, c.pkg1Features);
+    applyPackage(document.querySelectorAll('.package-card')[1], c.pkg2Name, c.pkg2Desc, c.pkg2Price, c.pkg2Features);
+    applyPackage(document.querySelectorAll('.package-card')[2], c.pkg3Name, c.pkg3Desc, c.pkg3Price, c.pkg3Features);
+  }
 
-  // Update select options in contact form
+  // Update select options in contact form using the currently published package list.
   const pkgSelect = document.getElementById('package');
   if (pkgSelect) {
     pkgSelect.replaceChildren();
-    [['','اختر الباقة'],['basic',c.pkg1Name+' — '+c.pkg1Price+' ر.س'],
-     ['growth',c.pkg2Name+' — '+c.pkg2Price+' ر.س'],
-     ['premium',c.pkg3Name+' — '+c.pkg3Price+' ر.س'],['custom','طلب مخصص']]
-      .forEach(([value,label]) => {
-        const option=document.createElement('option');
-        option.value=value; option.textContent=label; pkgSelect.appendChild(option);
-      });
+    const options=packages
+      ? packages.map(pkg=>[pkg.id,(pkg.name||'باقة')+' — '+(pkg.price||'')+' ر.س'])
+      : [['basic',c.pkg1Name+' — '+c.pkg1Price+' ر.س'],['growth',c.pkg2Name+' — '+c.pkg2Price+' ر.س'],['premium',c.pkg3Name+' — '+c.pkg3Price+' ر.س']];
+    [['','اختر الباقة'],...options,['custom','طلب مخصص']].forEach(([value,label])=>{
+      const option=document.createElement('option');option.value=value;option.textContent=label;pkgSelect.appendChild(option);
+    });
   }
 
   // Portfolio header
