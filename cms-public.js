@@ -26,44 +26,63 @@
       });
     })());
     jobs.push((async()=>{
-      const {data,error}=await db.from('site_sections').select('section_key,sort_order,is_visible').order('sort_order');
+      const {data,error}=await db.from('site_sections').select('*').order('sort_order').order('section_key');
       if(error){console.error('NAMAA sections:',error.message);return;}
       if(!data?.length)return;
       const map={hero:$('.hero'),services:$('#services'),packages:$('#packages'),portfolio:$('#portfolio'),why:$('#why'),cta:$('.cta'),contact:$('#contact')};
-      data.forEach(row=>{
-        const el=map[row.section_key];
+      const present=new Set(data.map(row=>row.section_key));
+      Object.entries(map).forEach(([key,el])=>{
         if(!el)return;
-        const visible=Boolean(row.is_visible);
+        const row=data.find(item=>item.section_key===key);
+        const visible=!!row&&Boolean(row.is_visible);
         el.hidden=!visible;
-        if(visible) el.style.removeProperty('display');
-        else el.style.setProperty('display','none','important');
-        // Match navigation by the actual section ID, not by the database key.
-        // This covers header links, CTA buttons and footer links.
+        if(visible)el.style.removeProperty('display');else el.style.setProperty('display','none','important');
         if(el.id){
           document.querySelectorAll('a[href]').forEach(link=>{
-            let target=null;
-            try { target=new URL(link.getAttribute('href'),document.baseURI); } catch {}
-            if(target && target.hash==='#'+el.id && target.origin===location.origin && target.pathname===location.pathname){
+            let target=null;try{target=new URL(link.getAttribute('href'),document.baseURI);}catch{}
+            if(target&&target.hash==='#'+el.id&&target.origin===location.origin&&target.pathname===location.pathname){
               link.hidden=!visible;
-              if(visible) link.style.removeProperty('display');
-              else link.style.setProperty('display','none','important');
+              if(visible)link.style.removeProperty('display');else link.style.setProperty('display','none','important');
               link.setAttribute('aria-hidden',String(!visible));
-              if(!visible) link.setAttribute('tabindex','-1');
-              else link.removeAttribute('tabindex');
+              if(!visible)link.setAttribute('tabindex','-1');else link.removeAttribute('tabindex');
             }
           });
         }
       });
-      const ordered=data.map(row=>map[row.section_key]).filter(Boolean);
+      const footer=$('footer');
+      const custom=[];
+      data.filter(row=>row.is_custom).forEach(row=>{
+        const id='custom-section-'+row.section_key.replace(/[^a-zA-Z0-9_-]/g,'-');
+        let el=document.getElementById(id);
+        if(!el){
+          el=node('section','section namaa-custom-section');el.id=id;el.dataset.namaaCustomSection='true';
+          const container=node('div','container'),header=node('div','section-header');
+          const tag=node('span','section-tag'),title=node('h2','section-title'),desc=node('p','section-desc'),body=node('p','namaa-custom-body');
+          header.append(tag,title,desc);container.append(header,body);el.append(container);
+        }
+        const content=row.content||{};
+        el.querySelector('.section-tag').textContent=row.label||'';
+        el.querySelector('.section-title').textContent=content.title||row.label||'';
+        el.querySelector('.section-desc').textContent=content.description||'';
+        el.querySelector('.namaa-custom-body').textContent=content.body||'';
+        el.hidden=!row.is_visible;
+        if(row.is_visible)el.style.removeProperty('display');else el.style.setProperty('display','none','important');
+        if(footer?.parentElement)footer.parentElement.insertBefore(el,footer);else document.body.append(el);
+        custom.push({row,el});
+      });
+      const ordered=data.map(row=>({row,el:row.is_custom?custom.find(x=>x.row.section_key===row.section_key)?.el:map[row.section_key]})).filter(x=>x.el);
       if(ordered.length>1){
-        const parent=ordered[0].parentElement;
-        if(ordered.every(el=>el.parentElement===parent)){
-          const marker=document.createComment('namaa-cms-order');
-          parent.insertBefore(marker,ordered.reduce((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?a:b));
-          const fragment=document.createDocumentFragment();ordered.forEach(el=>fragment.append(el));
-          parent.insertBefore(fragment,marker);marker.remove();
-        } else console.warn('NAMAA CMS: section order skipped because sections are not siblings.');
+        const parent=ordered[0].el.parentElement;
+        if(ordered.every(x=>x.el.parentElement===parent)){
+          const anchor=footer&&footer.parentElement===parent?footer:null;
+          ordered.forEach(x=>parent.insertBefore(x.el,anchor));
+        }else console.warn('NAMAA CMS: section order skipped because sections are not siblings.');
       }
+      document.querySelectorAll('a[href^="#"]').forEach(link=>{
+        const hash=link.getAttribute('href');
+        const target=document.querySelector(hash);
+        if(target&&target.hidden){link.hidden=true;link.setAttribute('aria-hidden','true');link.setAttribute('tabindex','-1');}
+      });
     })());
     jobs.push((async()=>{
       const {data,error}=await db.from('cms_pages').select('title,slug').eq('status','published').order('created_at',{ascending:true});
