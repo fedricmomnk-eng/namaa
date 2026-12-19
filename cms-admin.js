@@ -93,7 +93,7 @@
     $('#sidebar')?.classList.remove('open');$('#overlay')?.classList.remove('open');
     if(id==='cms-projects')loadProjects();
     if(id==='cms-pages')loadPages();
-    if(id==='cms-sections')loadSections();
+    if(id==='cms-sections'){buildSectionForm();loadSections();}
     if(id==='cms-media')loadMedia();
   }
   function addInput(form,label,id,type='text',value='',full=false,placeholder='') {form.append(field(label,id,type,value,full,placeholder));}
@@ -195,55 +195,84 @@
     if(error){toast('تعذر الحذف: '+error.message,'error');return;}toast('تم حذف الصفحة');loadPages();
   }
 
+  let editingSection=null;
+  function buildSectionForm(){
+    const form=$('#cmsSectionsForm');form.replaceChildren();editingSection=null;
+    const heading=document.createElement('h3');heading.className='full';heading.textContent='إضافة قسم جديد للموقع';form.append(heading);
+    addInput(form,'اسم القسم','secLabel');
+    addInput(form,'عنوان القسم','secTitle');
+    addInput(form,'وصف القسم','secDescription','textarea','',true);
+    addInput(form,'المحتوى الإضافي (اختياري)','secBody','textarea','',true,'اكتب نصًا يظهر داخل القسم');
+    addInput(form,'ترتيب العرض','secOrder','number','8');
+    const visible=document.createElement('label');visible.className='cms-check full';visible.innerHTML='<input id="secVisible" type="checkbox" checked> نشر القسم على الموقع';form.append(visible);
+    addActions(form,'إضافة القسم');
+  }
+  function editSection(row){
+    if(!row.is_custom){toast('الأقسام الأساسية يمكن ترتيبها وإظهارها وإخفاؤها فقط.','error');return;}
+    editingSection=row.section_key;
+    $('#secLabel').value=row.label||'';
+    $('#secTitle').value=row.content?.title||row.label||'';
+    $('#secDescription').value=row.content?.description||'';
+    $('#secBody').value=row.content?.body||'';
+    $('#secOrder').value=String(row.sort_order||1);
+    $('#secVisible').checked=!!row.is_visible;
+    $('#secLabel').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  document.addEventListener('submit',async e=>{
+    if(e.target.id!=='cmsSectionsForm')return;
+    e.preventDefault();
+    const label=$('#secLabel').value.trim(),title=$('#secTitle').value.trim();
+    const order=Number($('#secOrder').value);
+    if(!label||!title){toast('اسم القسم وعنوانه مطلوبان','error');return;}
+    if(!Number.isInteger(order)||order<1||order>99){toast('الترتيب يجب أن يكون من 1 إلى 99','error');return;}
+    const payload={label,sort_order:order,is_visible:$('#secVisible').checked,is_custom:true,
+      content:{title,description:$('#secDescription').value.trim(),body:$('#secBody').value.trim()},
+      updated_at:new Date().toISOString()};
+    let query;
+    if(editingSection) query=namaaSupabase.from('site_sections').update(payload).eq('section_key',editingSection);
+    else {
+      const key='custom-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36));
+      query=namaaSupabase.from('site_sections').insert({...payload,section_key:key});
+    }
+    const {error}=await query;
+    if(error){toast('تعذر حفظ القسم: '+error.message,'error');return;}
+    toast(editingSection?'تم تحديث القسم':'تمت إضافة القسم');
+    buildSectionForm();await loadSections();
+  });
+  async function deleteSection(row){
+    if(!confirm('حذف القسم «'+row.label+'» من الموقع نهائيًا؟'))return;
+    const {error}=await namaaSupabase.from('site_sections').delete().eq('section_key',row.section_key);
+    if(error){toast('تعذر حذف القسم: '+error.message,'error');return;}
+    toast('تم حذف القسم');await loadSections();
+  }
   async function loadSections() {
-    const host=$('#cmsSectionsList');
-    host.replaceChildren();
+    const host=$('#cmsSectionsList');host.replaceChildren();
     const {data,error}=await namaaSupabase.from('site_sections').select('*').order('sort_order').order('section_key');
     if(error){host.textContent='خطأ تحميل الأقسام: '+error.message;return;}
-    if(!data?.length){host.innerHTML='<div class="cms-empty">شغّل ملف cms-upgrade.sql أولاً.</div>';return;}
-    const hint=document.createElement('p');
-    hint.className='cms-muted';
-    hint.textContent='اكتب رقم ترتيب صحيحًا لكل قسم، ثم اضغط حفظ في نفس السطر. الأرقام الأصغر تظهر أولًا.';
+    if(!data?.length){host.innerHTML='<div class="cms-empty">لا توجد أقسام مسجلة. أضف قسمًا جديدًا من النموذج.</div>';return;}
+    const hint=document.createElement('p');hint.className='cms-muted';
+    hint.textContent='يمكنك تعديل الأقسام المضافة أو حذفها. الأقسام الأساسية تدعم الترتيب والإظهار والإخفاء.';
     host.append(hint);
     data.forEach(row=>{
-      const form=document.createElement('div');form.className='cms-item';
-      const label=document.createElement('strong');
-      label.textContent=row.label+' ('+row.section_key+')';
-      const order=document.createElement('input');
-      order.type='number';
-      order.inputMode='numeric';
-      order.min='1';
-      order.max='99';
-      order.step='1';
-      order.required=true;
-      order.value=Number.isInteger(Number(row.sort_order))?String(Number(row.sort_order)):'1';
+      const card=document.createElement('div');card.className='cms-item';
+      const info=document.createElement('div');info.className='cms-item-main';
+      const title=document.createElement('strong');title.textContent=row.label+' ('+row.section_key+')';
+      const meta=document.createElement('span');meta.className='cms-muted';meta.textContent=row.is_custom?'قسم مخصص':'قسم أساسي';
+      info.append(title,meta);
+      const order=document.createElement('input');order.type='number';order.min='1';order.max='99';order.step='1';order.value=String(row.sort_order||1);
       order.setAttribute('aria-label','ترتيب قسم '+row.label);
-      order.style.cssText='width:104px;min-height:44px;padding:8px 10px;border:2px solid #cbd5e1;border-radius:9px;background:#fff;color:#102a43;font-size:18px;font-weight:700;text-align:center;direction:ltr;touch-action:manipulation';
-      const visible=document.createElement('input');
-      visible.type='checkbox';
-      visible.checked=Boolean(row.is_visible);
-      visible.setAttribute('aria-label','إظهار قسم '+row.label);
-      const toggle=document.createElement('label');toggle.className='cms-check';
-      toggle.append(visible,document.createTextNode('ظاهر'));
-      const save=button('حفظ','btn-primary',async()=>{
-        const next=order.value.trim();
-        if(!/^\d+$/.test(next)||!Number.isInteger(Number(next))||Number(next)<1||Number(next)>99){
-          toast('اكتب رقمًا من 1 إلى 99','error');order.focus();return;
-        }
-        save.disabled=true;
-        const {error}=await namaaSupabase.from('site_sections').update({
-          sort_order:Number(next),
-          is_visible:visible.checked,
-          updated_at:new Date().toISOString()
-        }).eq('section_key',row.section_key);
-        save.disabled=false;
-        if(error){toast('تعذر حفظ القسم: '+error.message,'error');return;}
-        toast('تم حفظ '+row.label+' بنجاح');
-        await loadSections();
-      });
-      const right=document.createElement('div');right.className='cms-actions';
-      right.append(order,toggle,save);
-      form.append(label,right);host.append(form);
+      order.style.cssText='width:88px;min-height:42px;padding:8px;border:1px solid #cbd5e1;border-radius:9px;text-align:center;direction:ltr';
+      const visible=document.createElement('input');visible.type='checkbox';visible.checked=!!row.is_visible;
+      const toggle=document.createElement('label');toggle.className='cms-check';toggle.append(visible,document.createTextNode('ظاهر'));
+      const actions=document.createElement('div');actions.className='cms-actions';
+      actions.append(order,toggle,button('حفظ الترتيب','btn-primary',async()=>{
+        const n=Number(order.value);if(!Number.isInteger(n)||n<1||n>99){toast('اكتب رقمًا من 1 إلى 99','error');return;}
+        const {error}=await namaaSupabase.from('site_sections').update({sort_order:n,is_visible:visible.checked,updated_at:new Date().toISOString()}).eq('section_key',row.section_key);
+        if(error){toast('تعذر الحفظ: '+error.message,'error');return;}toast('تم حفظ '+row.label);await loadSections();
+      }));
+      if(row.is_custom)actions.append(button('تعديل','btn-outline',()=>editSection(row)));
+      actions.append(button('حذف','btn-danger',()=>deleteSection(row)));
+      card.append(info,actions);host.append(card);
     });
   }
 
