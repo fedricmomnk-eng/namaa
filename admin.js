@@ -77,11 +77,16 @@ document.getElementById('saveBtn').addEventListener('click',async()=>{
  document.querySelectorAll('[data-key]').forEach(input=>content[input.dataset.key]=input.value);
  const button=document.getElementById('saveBtn');button.disabled=true;
  try{
+  // Preserve CMS-managed collections (especially dynamic packages) when saving legacy content fields.
+  const {data:current,error:readError}=await namaaSupabase.from('site_content').select('content').eq('id','main').maybeSingle();
+  if(readError)throw readError;
+  const merged={...(current?.content||{}),...content};
+  if(Array.isArray(current?.content?.packages))merged.packages=current.content.packages;
   const {error}=await namaaSupabase.from('site_content').upsert({
-   id:'main',content,updated_at:new Date().toISOString()
+   id:'main',content:merged,updated_at:new Date().toISOString()
   });
   if(error)throw error;
-  localStorage.setItem('namaa_content_v1',JSON.stringify(content));
+  localStorage.setItem('namaa_content_v1',JSON.stringify(merged));
   toast('تم نشر التعديلات لجميع زوار الموقع');
  }catch(error){toast('فشل الحفظ: '+error.message,'error');}
  finally{button.disabled=false;}

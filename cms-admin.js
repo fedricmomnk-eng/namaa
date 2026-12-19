@@ -73,6 +73,7 @@
       ['projects','المشاريع','إضافة وتعديل ونشر وحذف مشاريع معرض الأعمال.','cmsProjectForm','cmsProjectsList'],
       ['pages','الصفحات','إنشاء صفحات مستقلة وإدارتها ونشرها.','cmsPageForm','cmsPagesList'],
       ['sections','ترتيب الأقسام','التحكم في ظهور أقسام الصفحة الرئيسية وترتيبها.','cmsSectionsForm','cmsSectionsList'],
+      ['packages','إدارة الباقات','إضافة وتعديل وحذف الباقات التي تظهر في الموقع.','cmsPackagesForm','cmsPackagesList'],
       ['media','مكتبة الوسائط','رفع الصور إلى مكتبة نماء واستخدام روابطها في المشاريع.','cmsMediaForm','cmsMediaList']
     ];
     configs.forEach(([id,label,desc,formId,listId])=>{
@@ -94,6 +95,7 @@
     if(id==='cms-projects')loadProjects();
     if(id==='cms-pages')loadPages();
     if(id==='cms-sections'){buildSectionForm();loadSections();}
+    if(id==='cms-packages'){buildPackageForm();loadPackages();}
     if(id==='cms-media')loadMedia();
   }
   function addInput(form,label,id,type='text',value='',full=false,placeholder='') {form.append(field(label,id,type,value,full,placeholder));}
@@ -274,6 +276,92 @@
       actions.append(button('حذف','btn-danger',()=>deleteSection(row)));
       card.append(info,actions);host.append(card);
     });
+  }
+
+  let editingPackage=null;
+  async function readSiteContent(){
+    const {data,error}=await namaaSupabase.from('site_content').select('content').eq('id','main').maybeSingle();
+    if(error)throw error;
+    return data?.content||{};
+  }
+  function legacyPackages(content){
+    return [
+      {id:'legacy-1',name:content.pkg1Name||DEFAULT_CONTENT.pkg1Name,price:content.pkg1Price||DEFAULT_CONTENT.pkg1Price,description:content.pkg1Desc||DEFAULT_CONTENT.pkg1Desc,features:(content.pkg1Features||DEFAULT_CONTENT.pkg1Features).split('|'),sort_order:1,featured:false,visible:true},
+      {id:'legacy-2',name:content.pkg2Name||DEFAULT_CONTENT.pkg2Name,price:content.pkg2Price||DEFAULT_CONTENT.pkg2Price,description:content.pkg2Desc||DEFAULT_CONTENT.pkg2Desc,features:(content.pkg2Features||DEFAULT_CONTENT.pkg2Features).split('|'),sort_order:2,featured:true,visible:true},
+      {id:'legacy-3',name:content.pkg3Name||DEFAULT_CONTENT.pkg3Name,price:content.pkg3Price||DEFAULT_CONTENT.pkg3Price,description:content.pkg3Desc||DEFAULT_CONTENT.pkg3Desc,features:(content.pkg3Features||DEFAULT_CONTENT.pkg3Features).split('|'),sort_order:3,featured:false,visible:true}
+    ];
+  }
+  function buildPackageForm(){
+    const form=$('#cmsPackagesForm');form.replaceChildren();editingPackage=null;
+    const h=document.createElement('h3');h.className='full';h.textContent='إضافة باقة جديدة';form.append(h);
+    addInput(form,'اسم الباقة','pkgName');
+    addInput(form,'السعر بالريال','pkgPrice','number');
+    addInput(form,'الوصف','pkgDescription','textarea','',true);
+    addInput(form,'المميزات (كل ميزة في سطر)','pkgFeatures','textarea','',true,'ميزة أولى\nميزة ثانية');
+    addInput(form,'ترتيب العرض','pkgOrder','number','1');
+    const featured=document.createElement('label');featured.className='cms-check';featured.innerHTML='<input id="pkgFeatured" type="checkbox"> باقة مميزة (الأكثر طلبًا)';form.append(featured);
+    const visible=document.createElement('label');visible.className='cms-check';visible.innerHTML='<input id="pkgVisible" type="checkbox" checked> إظهار الباقة على الموقع';form.append(visible);
+    addActions(form,'إضافة الباقة');
+  }
+  function editPackage(row){
+    editingPackage=row.id;
+    $('#pkgName').value=row.name||'';$('#pkgPrice').value=row.price||'';
+    $('#pkgDescription').value=row.description||'';
+    $('#pkgFeatures').value=(row.features||[]).join('\n');
+    $('#pkgOrder').value=String(row.sort_order||1);
+    $('#pkgFeatured').checked=!!row.featured;$('#pkgVisible').checked=row.visible!==false;
+    $('#pkgName').scrollIntoView({behavior:'smooth',block:'center'});
+    const heading=$('#cmsPackagesForm h3');if(heading)heading.textContent='تعديل الباقة';
+    const submit=$('#cmsPackagesForm button[type="submit"]');if(submit)submit.textContent='حفظ التعديلات';
+  }
+  document.addEventListener('submit',async e=>{
+    if(e.target.id!=='cmsPackagesForm')return;
+    e.preventDefault();
+    const name=$('#pkgName').value.trim(),price=$('#pkgPrice').value.trim();
+    const sort_order=Number($('#pkgOrder').value);
+    const features=$('#pkgFeatures').value.split('\n').map(x=>x.trim()).filter(Boolean);
+    if(!name||!price||!Number.isFinite(Number(price))||Number(price)<0){toast('اكتب اسمًا وسعرًا صحيحًا للباقة','error');return;}
+    if(!Number.isInteger(sort_order)||sort_order<1||sort_order>99){toast('الترتيب يجب أن يكون من 1 إلى 99','error');return;}
+    if(!features.length){toast('أضف ميزة واحدة على الأقل','error');return;}
+    try{
+      const content=await readSiteContent(),packages=Array.isArray(content.packages)?content.packages:legacyPackages(content);
+      const record={id:editingPackage||('pkg-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36))),
+        name,price,description:$('#pkgDescription').value.trim(),features,sort_order,
+        featured:$('#pkgFeatured').checked,visible:$('#pkgVisible').checked};
+      const next=editingPackage?packages.map(x=>x.id===editingPackage?record:x):[...packages,record];
+      const {error}=await namaaSupabase.from('site_content').upsert({id:'main',content:{...content,packages:next},updated_at:new Date().toISOString()});
+      if(error)throw error;
+      toast(editingPackage?'تم تحديث الباقة':'تمت إضافة الباقة');
+      buildPackageForm();await loadPackages();
+    }catch(error){toast('تعذر حفظ الباقة: '+error.message,'error');}
+  });
+  async function loadPackages(){
+    const host=$('#cmsPackagesList');host.replaceChildren();
+    try{
+      const content=await readSiteContent();
+      const legacy=!Array.isArray(content.packages);
+      const rows=legacy?legacyPackages(content):content.packages;
+      if(legacy)rows.forEach(row=>row.legacy=true);
+      rows.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
+      if(!rows.length){host.innerHTML='<div class="cms-empty">لا توجد باقات. أضف أول باقة من النموذج.</div>';return;}
+      rows.forEach(row=>{
+        const actions=[button('تعديل','btn-outline',()=>editPackage(row))];
+        actions.push(button('حذف','btn-danger',()=>deletePackage(row)));
+        const card=itemCard(row.name,(row.price||'0')+' ر.س · '+(row.features||[]).length+' مميزات',row.visible===false?'draft':'published',actions);
+        if(row.legacy){const note=document.createElement('p');note.className='cms-muted';note.textContent='باقة قديمة — عند أول تعديل أو حذف سيتم تحويل الباقات الحالية إلى نظام الإدارة الجديد.';card.append(note);}
+        host.append(card);
+      });
+    }catch(error){host.textContent='تعذر تحميل الباقات: '+error.message;}
+  }
+  async function deletePackage(row){
+    if(!confirm('حذف الباقة «'+row.name+'» من الموقع نهائيًا؟'))return;
+    try{
+      const content=await readSiteContent();
+      const packages=Array.isArray(content.packages)?content.packages:legacyPackages(content);
+      const next=packages.filter(x=>x.id!==row.id);
+      const {error}=await namaaSupabase.from('site_content').upsert({id:'main',content:{...content,packages:next},updated_at:new Date().toISOString()});
+      if(error)throw error;toast('تم حذف الباقة');await loadPackages();
+    }catch(error){toast('تعذر حذف الباقة: '+error.message,'error');}
   }
 
   async function loadMedia() {
