@@ -1,6 +1,9 @@
 (() => {
   const $ = (s, root=document) => root.querySelector(s);
   const node = (tag, cls, text) => { const el=document.createElement(tag); if(cls)el.className=cls; if(text!==undefined)el.textContent=String(text??''); return el; };
+  const customStyle=document.createElement('style');
+  customStyle.textContent='.namaa-custom-section .namaa-custom-body{max-width:850px;margin:24px auto 0;text-align:center;line-height:1.9;color:var(--text-muted);white-space:pre-line}';
+  document.head.append(customStyle);
   async function start() {
     const db=window.namaaSupabase;
     const grid=$('#portfolio .portfolio-grid');
@@ -77,6 +80,15 @@
           const anchor=footer&&footer.parentElement===parent?footer:null;
           ordered.forEach(x=>parent.insertBefore(x.el,anchor));
         }else console.warn('NAMAA CMS: section order skipped because sections are not siblings.');
+      }
+      const nav=$('#nav');
+      if(nav){
+        nav.querySelectorAll('[data-namaa-section-link]').forEach(el=>el.remove());
+        custom.filter(x=>x.row.is_visible).forEach(({row,el})=>{
+          const li=node('li');li.dataset.namaaSectionLink='true';
+          const a=node('a','nav-link',row.label||row.content?.title||'قسم جديد');a.href='#'+el.id;
+          li.append(a);nav.append(li);
+        });
       }
       document.querySelectorAll('a[href^="#"]').forEach(link=>{
         const hash=link.getAttribute('href');
