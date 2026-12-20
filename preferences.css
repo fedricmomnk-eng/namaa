@@ -34,3 +34,104 @@ html[lang="en"] body{font-family:Manrope,'Cairo',sans-serif;direction:ltr}
 html[lang="en"] .header-inner,html[lang="en"] .footer-grid{direction:ltr}
 html[lang="en"] .login-box input{text-align:left!important}
 @media(max-width:760px){.namaa-preferences{margin-inline-start:5px}.pref-button{min-width:34px;height:34px}.header-actions .namaa-preferences{margin-right:0;margin-left:0}}
+
+
+/* Dark theme: consistent readable text across public site and admin */
+:root[data-theme="dark"]{
+  --mint:#62e4ce;
+  --off-white:#08162b;
+  --off-white-dark:#0d203b;
+  --text:#edf3ff;
+  --text-muted:#aebdd4;
+  --white:#102440;
+  --border:rgba(190,211,255,.15);
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] main,
+:root[data-theme="dark"] .section{color:var(--text)}
+:root[data-theme="dark"] .section-title,
+:root[data-theme="dark"] .hero-title,
+:root[data-theme="dark"] .logo,
+:root[data-theme="dark"] .logo-text,
+:root[data-theme="dark"] .service-card h3,
+:root[data-theme="dark"] .package-card h3,
+:root[data-theme="dark"] .portfolio-info h3,
+:root[data-theme="dark"] .why-card h3,
+:root[data-theme="dark"] .info-card h3,
+:root[data-theme="dark"] .contact-info h3,
+:root[data-theme="dark"] .contact-form h3,
+:root[data-theme="dark"] .admin-layout h1,
+:root[data-theme="dark"] .admin-layout h2,
+:root[data-theme="dark"] .admin-layout h3,
+:root[data-theme="dark"] .admin-layout h4,
+:root[data-theme="dark"] .admin-layout strong,
+:root[data-theme="dark"] .login-box h1{color:#f2f6ff}
+:root[data-theme="dark"] .section-desc,
+:root[data-theme="dark"] .hero-desc,
+:root[data-theme="dark"] .service-card p,
+:root[data-theme="dark"] .package-desc,
+:root[data-theme="dark"] .package-features,
+:root[data-theme="dark"] .portfolio-cat,
+:root[data-theme="dark"] .why-card p,
+:root[data-theme="dark"] .why-card span,
+:root[data-theme="dark"] .why-text,
+:root[data-theme="dark"] .info-card p,
+:root[data-theme="dark"] .contact-info p,
+:root[data-theme="dark"] .subtitle,
+:root[data-theme="dark"] .hint,
+:root[data-theme="dark"] .stat-label,
+:root[data-theme="dark"] .footer,
+:root[data-theme="dark"] .footer a{color:#b5c3d9}
+:root[data-theme="dark"] .nav-link{color:#dce7f8}
+:root[data-theme="dark"] .nav-link:hover,
+:root[data-theme="dark"] .nav-link.active{color:var(--mint)}
+:root[data-theme="dark"] .hero-badge,
+:root[data-theme="dark"] .section-tag,
+:root[data-theme="dark"] .package-badge{color:#72ead5}
+:root[data-theme="dark"] .package-price,
+:root[data-theme="dark"] .amount,
+:root[data-theme="dark"] .stat-num{color:#70e8d3}
+:root[data-theme="dark"] .service-card,
+:root[data-theme="dark"] .package-card,
+:root[data-theme="dark"] .portfolio-card,
+:root[data-theme="dark"] .why-card,
+:root[data-theme="dark"] .info-card,
+:root[data-theme="dark"] .contact-form,
+:root[data-theme="dark"] .contact-info,
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .panel{background:#102440;color:var(--text);border-color:var(--border)}
+:root[data-theme="dark"] .contact-form label,
+:root[data-theme="dark"] .admin-layout label{color:#dce7f8}
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea{
+  background:#091a33!important;
+  color:#f2f6ff!important;
+  border-color:rgba(190,211,255,.22)!important;
+}
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder{color:#8192ad!important;opacity:1}
+:root[data-theme="dark"] select option{background:#102440;color:#f2f6ff}
+:root[data-theme="dark"] .sidebar{background:#061225;color:#edf3ff}
+:root[data-theme="dark"] .nav-item{color:#b8c6dc}
+:root[data-theme="dark"] .nav-item:hover,
+:root[data-theme="dark"] .nav-item.active{background:rgba(98,228,206,.12);color:#72ead5}
+:root[data-theme="dark"] .top-bar{background:#0d203b;color:#f2f6ff;border-color:var(--border)}
+:root[data-theme="dark"] .login-screen{background:#08162b}
+:root[data-theme="dark"] .login-box{background:#102440;color:#edf3ff;border:1px solid var(--border)}
+:root[data-theme="dark"] .login-box .subtitle,
+:root[data-theme="dark"] .login-box label{color:#b5c3d9}
+:root[data-theme="dark"] .footer{background:#061225;border-color:var(--border)}
+:root[data-theme="dark"] .footer-bottom{border-color:var(--border);color:#9eafc8}
+:root[data-theme="dark"] .btn-outline{color:#e8f0ff;border-color:rgba(190,211,255,.3)}
+:root[data-theme="dark"] .btn-outline:hover{background:#183452;color:#fff}
+:root[data-theme="dark"] .menu-toggle span{background:#edf4ff}
+:root[data-theme="dark"] .overlay{background:rgba(0,0,0,.65)}
+:root[data-theme="dark"] .toast{color:#f5f8ff}
+:root[data-theme="dark"] .portfolio-placeholder{color:#dce7f8;background:#142b4b}
+:root[data-theme="dark"] .form-group label{color:#dce7f8}
+:root[data-theme="dark"] a:not(.btn):focus-visible,
+:root[data-theme="dark"] button:focus-visible,
+:root[data-theme="dark"] input:focus-visible,
+:root[data-theme="dark"] select:focus-visible,
+:root[data-theme="dark"] textarea:focus-visible{outline:2px solid #62e4ce;outline-offset:3px}
