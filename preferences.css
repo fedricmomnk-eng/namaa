@@ -135,3 +135,44 @@ html[lang="en"] .login-box input{text-align:left!important}
 :root[data-theme="dark"] input:focus-visible,
 :root[data-theme="dark"] select:focus-visible,
 :root[data-theme="dark"] textarea:focus-visible{outline:2px solid #62e4ce;outline-offset:3px}
+
+
+/* Dark theme button contrast fixes */
+:root[data-theme="dark"] .btn-primary,
+:root[data-theme="dark"] .btn-mint {
+  background: #62e4ce !important;
+  border: 1px solid #62e4ce !important;
+  color: #071a2b !important;
+  font-weight: 700;
+}
+:root[data-theme="dark"] .btn-primary:hover,
+:root[data-theme="dark"] .btn-mint:hover {
+  background: #8af1df !important;
+  border-color: #8af1df !important;
+  color: #071a2b !important;
+}
+:root[data-theme="dark"] .btn-outline {
+  background: transparent !important;
+  border: 1px solid #8fa6c5 !important;
+  color: #edf3ff !important;
+}
+:root[data-theme="dark"] .btn-outline:hover {
+  background: #1a3554 !important;
+  border-color: #62e4ce !important;
+  color: #ffffff !important;
+}
+:root[data-theme="dark"] .btn-danger {
+  background: #7f2634 !important;
+  border: 1px solid #e36b7b !important;
+  color: #fff1f2 !important;
+}
+:root[data-theme="dark"] .btn-danger:hover {
+  background: #a83245 !important;
+  border-color: #ff8797 !important;
+  color: #ffffff !important;
+}
+:root[data-theme="dark"] .btn:disabled,
+:root[data-theme="dark"] button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
