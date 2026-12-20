@@ -176,3 +176,210 @@ html[lang="en"] .login-box input{text-align:left!important}
   opacity: .55;
   cursor: not-allowed;
 }
+
+
+/* Full-platform dark palette audit: public UI + admin dashboard */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --navy: #dce8f8;
+  --navy-dark: #071326;
+  --navy-light: #244466;
+  --mint: #62e4ce;
+  --mint-dark: #36cbb4;
+  --mint-light: #8af1df;
+  --off-white: #08162b;
+  --off-white-dark: #0d203b;
+  --text: #edf3ff;
+  --text-muted: #aebdd4;
+  --white: #102440;
+  --danger: #ff8797;
+  --border: rgba(190,211,255,.16);
+  --shadow: 0 8px 30px rgba(0,0,0,.24);
+  --shadow-lg: 0 18px 55px rgba(0,0,0,.32);
+}
+
+/* Public site surfaces */
+:root[data-theme="dark"] .header,
+:root[data-theme="dark"] .header.scrolled {
+  background: rgba(8,22,43,.96) !important;
+  border-color: var(--border) !important;
+}
+:root[data-theme="dark"] .services,
+:root[data-theme="dark"] .packages,
+:root[data-theme="dark"] .portfolio,
+:root[data-theme="dark"] .why-us,
+:root[data-theme="dark"] .contact,
+:root[data-theme="dark"] .section,
+:root[data-theme="dark"] .features,
+:root[data-theme="dark"] .about {
+  background: #08162b;
+  color: #edf3ff;
+}
+:root[data-theme="dark"] .section:nth-of-type(even),
+:root[data-theme="dark"] .services:nth-of-type(even),
+:root[data-theme="dark"] .portfolio:nth-of-type(even) {
+  background: #0b1c34;
+}
+:root[data-theme="dark"] .service-card,
+:root[data-theme="dark"] .package-card,
+:root[data-theme="dark"] .portfolio-card,
+:root[data-theme="dark"] .why-card,
+:root[data-theme="dark"] .info-card,
+:root[data-theme="dark"] .contact-form,
+:root[data-theme="dark"] .contact-info,
+:root[data-theme="dark"] .stat-card,
+:root[data-theme="dark"] .feature-card,
+:root[data-theme="dark"] .faq-item {
+  background: #102440 !important;
+  color: #edf3ff !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,.16);
+}
+:root[data-theme="dark"] .service-card h3,
+:root[data-theme="dark"] .package-card h3,
+:root[data-theme="dark"] .portfolio-card h3,
+:root[data-theme="dark"] .why-card h3,
+:root[data-theme="dark"] .info-card h3,
+:root[data-theme="dark"] .contact-form h3,
+:root[data-theme="dark"] .contact-info h3,
+:root[data-theme="dark"] .section-title,
+:root[data-theme="dark"] .hero-title {
+  color: #f2f6ff !important;
+}
+:root[data-theme="dark"] .service-card p,
+:root[data-theme="dark"] .package-card p,
+:root[data-theme="dark"] .portfolio-card p,
+:root[data-theme="dark"] .section-desc,
+:root[data-theme="dark"] .hero-desc,
+:root[data-theme="dark"] .why-card p,
+:root[data-theme="dark"] .info-card p,
+:root[data-theme="dark"] .contact-info p,
+:root[data-theme="dark"] .footer p,
+:root[data-theme="dark"] .muted,
+:root[data-theme="dark"] small {
+  color: #aebdd4;
+}
+
+/* Admin dashboard: all primary surfaces and controls */
+:root[data-theme="dark"] .admin-layout,
+:root[data-theme="dark"] .login-screen {
+  background: #08162b !important;
+  color: #edf3ff !important;
+}
+:root[data-theme="dark"] .sidebar {
+  background: #061225 !important;
+  border-color: var(--border) !important;
+}
+:root[data-theme="dark"] .main-content {
+  color: #edf3ff;
+}
+:root[data-theme="dark"] .top-bar,
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .panel .card,
+:root[data-theme="dark"] .login-box {
+  background: #102440 !important;
+  color: #edf3ff !important;
+  border: 1px solid var(--border) !important;
+}
+:root[data-theme="dark"] .top-bar h1,
+:root[data-theme="dark"] .card h1,
+:root[data-theme="dark"] .card h2,
+:root[data-theme="dark"] .card h3,
+:root[data-theme="dark"] .panel h2,
+:root[data-theme="dark"] .panel h3,
+:root[data-theme="dark"] .sidebar-logo,
+:root[data-theme="dark"] .logo {
+  color: #f2f6ff !important;
+}
+:root[data-theme="dark"] .sidebar-nav li a,
+:root[data-theme="dark"] .sidebar-footer a,
+:root[data-theme="dark"] .nav-item {
+  color: #b8c6dc !important;
+}
+:root[data-theme="dark"] .sidebar-nav li a:hover,
+:root[data-theme="dark"] .sidebar-nav li a.active,
+:root[data-theme="dark"] .nav-item:hover,
+:root[data-theme="dark"] .nav-item.active {
+  color: #72ead5 !important;
+  background: rgba(98,228,206,.12) !important;
+}
+:root[data-theme="dark"] .hint,
+:root[data-theme="dark"] .subtitle,
+:root[data-theme="dark"] .form-group small,
+:root[data-theme="dark"] .sidebar-footer {
+  color: #aebdd4 !important;
+}
+:root[data-theme="dark"] .admin-layout input,
+:root[data-theme="dark"] .admin-layout select,
+:root[data-theme="dark"] .admin-layout textarea,
+:root[data-theme="dark"] .login-box input {
+  background: #091a33 !important;
+  color: #f2f6ff !important;
+  border: 1px solid rgba(190,211,255,.24) !important;
+}
+:root[data-theme="dark"] .admin-layout input::placeholder,
+:root[data-theme="dark"] .admin-layout textarea::placeholder,
+:root[data-theme="dark"] .login-box input::placeholder {
+  color: #8192ad !important;
+}
+:root[data-theme="dark"] .admin-layout select option {
+  background: #102440;
+  color: #f2f6ff;
+}
+:root[data-theme="dark"] .admin-layout table,
+:root[data-theme="dark"] .admin-layout th,
+:root[data-theme="dark"] .admin-layout td {
+  color: #dce7f8;
+  border-color: var(--border) !important;
+}
+:root[data-theme="dark"] .admin-layout th {
+  background: #142b4b;
+}
+:root[data-theme="dark"] .admin-layout tr:nth-child(even) {
+  background: rgba(255,255,255,.025);
+}
+:root[data-theme="dark"] .admin-layout hr,
+:root[data-theme="dark"] .sidebar-footer {
+  border-color: var(--border) !important;
+}
+:root[data-theme="dark"] .admin-layout .toast,
+:root[data-theme="dark"] .toast {
+  background: #183452 !important;
+  color: #f2f6ff !important;
+  border: 1px solid var(--border);
+}
+:root[data-theme="dark"] .login-error {
+  color: #ff9aa8 !important;
+  background: rgba(255,100,120,.12);
+  border-color: rgba(255,135,151,.3);
+}
+
+/* Keep status colors semantic and readable */
+:root[data-theme="dark"] .status-success,
+:root[data-theme="dark"] .badge-success {
+  color: #8af1c0 !important;
+  background: rgba(64,190,130,.14) !important;
+}
+:root[data-theme="dark"] .status-warning,
+:root[data-theme="dark"] .badge-warning {
+  color: #ffd68a !important;
+  background: rgba(245,180,70,.14) !important;
+}
+:root[data-theme="dark"] .status-danger,
+:root[data-theme="dark"] .badge-danger {
+  color: #ff9aa8 !important;
+  background: rgba(235,80,105,.14) !important;
+}
+
+/* Consistent interaction and focus states */
+:root[data-theme="dark"] a:focus-visible,
+:root[data-theme="dark"] button:focus-visible,
+:root[data-theme="dark"] input:focus-visible,
+:root[data-theme="dark"] select:focus-visible,
+:root[data-theme="dark"] textarea:focus-visible {
+  outline: 2px solid #62e4ce !important;
+  outline-offset: 3px;
+}
+:root[data-theme="dark"] .overlay {
+  background: rgba(0,0,0,.72) !important;
+}
