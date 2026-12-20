@@ -55,7 +55,7 @@
     root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>{
       ['placeholder','aria-label','title'].forEach(attr=>{const v=el.getAttribute(attr);if(v&&map[v])el.setAttribute(attr,map[v]);});
     });
-    if(root===document){document.title=lang==='en'?'NAMAA | Websites That Grow Your Business':'نماء | مواقع احترافية لنمو أعمالك';}
+    if(root===document){document.title=lang==='en'?(location.pathname.endsWith('admin.html')?'NAMAA | Admin Dashboard':'NAMAA | Websites That Grow Your Business'):(location.pathname.endsWith('admin.html')?'لوحة التحكم | نماء':'نماء | مواقع احترافية لنمو أعمالك');}
   }
   function apply(){
     const lang=getLang(),theme=getTheme();
@@ -63,7 +63,7 @@
     document.documentElement.dataset.theme=theme;
     translateText(document,lang);
     document.querySelectorAll('.pref-lang').forEach(b=>b.textContent=lang==='ar'?'EN':'عربي');
-    document.querySelectorAll('.pref-theme').forEach(b=>{b.textContent=theme==='dark'?'☀':'☾';b.setAttribute('aria-label',theme==='dark'?'Switch to light mode':'Switch to dark mode');});
+    document.querySelectorAll('.pref-theme').forEach(b=>{b.textContent=theme==='dark'?'☀':'☾';b.setAttribute('aria-label',lang==='en'?(theme==='dark'?'Switch to light mode':'Switch to dark mode'):(theme==='dark'?'التبديل إلى الوضع النهاري':'التبديل إلى الوضع الليلي'));});
   }
   function addControls(){
     const host=document.querySelector('.header-actions')||document.querySelector('.sidebar-logo');
