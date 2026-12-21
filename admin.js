@@ -99,6 +99,7 @@ document.getElementById('resetBtn').addEventListener('click',async()=>{
  const next={...DEFAULT_CONTENT};
  if(Array.isArray(preserved.packages))next.packages=preserved.packages;
  if(Array.isArray(preserved.buttons))next.buttons=preserved.buttons;
+ if(preserved.button_overrides&&typeof preserved.button_overrides==='object')next.button_overrides=preserved.button_overrides;
  const {error}=await namaaSupabase.from('site_content').upsert({
   id:'main',content:next,updated_at:new Date().toISOString()
  });
