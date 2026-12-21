@@ -449,6 +449,105 @@
     }catch(error){toast('تعذر حذف الزر: '+error.message,'error');}
   }
 
+
+  // Existing website buttons are defined in index.html and identified by data-namaa-button.
+  // Keep this registry in sync with those stable IDs; the contact submit button has no URL.
+  const platformButtons=[
+    {id:'header-order',label:'اطلب موقعك الآن',area:'الهيدر',href:'#contact',link:true},
+    {id:'hero-packages',label:'تصفح الباقات',area:'قسم البداية',href:'#packages',link:true},
+    {id:'hero-portfolio',label:'شاهد أعمالنا',area:'قسم البداية',href:'#portfolio',link:true},
+    {id:'package-basic',label:'اطلب الآن — الباقة الأساسية',area:'الباقة الأساسية',href:'#contact',link:true},
+    {id:'package-growth',label:'اطلب الآن — باقة النمو',area:'باقة النمو',href:'#contact',link:true},
+    {id:'package-premium',label:'اطلب الآن — الباقة الاحترافية',area:'الباقة الاحترافية',href:'#contact',link:true},
+    {id:'cta-start',label:'ابدأ الآن مجاناً',area:'الدعوة للعمل',href:'#contact',link:true},
+    {id:'contact-submit',label:'إرسال الطلب',area:'نموذج التواصل',href:'',link:false}
+  ];
+  let editingExistingButton=null;
+  function buildExistingButtonForm(){
+    const form=$('#cmsExistingButtonsForm');if(!form)return;
+    form.replaceChildren();editingExistingButton=null;
+    const heading=document.createElement('h3');heading.className='full';heading.textContent='تعديل زر من أزرار الموقع';form.append(heading);
+    const choose=document.createElement('label');choose.className='full';
+    const caption=document.createElement('span');caption.textContent='الزر';choose.append(caption);
+    const select=document.createElement('select');select.id='existingBtnId';
+    platformButtons.forEach(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=item.label+' — '+item.area;select.append(option);});
+    choose.append(select);form.append(choose);
+    addInput(form,'النص الظاهر','existingBtnLabel');
+    addInput(form,'الرابط أو الوجهة','existingBtnHref','text');
+    const style=document.createElement('label');style.innerHTML='<span>شكل الزر</span><select id="existingBtnStyle"><option value="default">الشكل الأصلي</option><option value="primary">أساسي</option><option value="outline">إطار</option><option value="mint">مميز</option></select>';form.append(style);
+    const visible=document.createElement('label');visible.className='cms-check';visible.innerHTML='<input id="existingBtnVisible" type="checkbox" checked> إظهار الزر على الموقع';form.append(visible);
+    const hint=document.createElement('p');hint.className='cms-muted full';hint.textContent='زر إرسال الطلب يرسل نموذج التواصل؛ لا يمكن تحويله إلى رابط. الحذف هنا إخفاء قابل للاسترجاع.';form.append(hint);
+    addActions(form,'حفظ التعديلات');
+    select.addEventListener('change',()=>fillExistingButton(select.value));
+    fillExistingButton(platformButtons[0].id);
+  }
+  function fillExistingButton(id){
+    const item=platformButtons.find(x=>x.id===id);if(!item)return;
+    editingExistingButton=id;
+    $('#existingBtnLabel').value=item.label;
+    $('#existingBtnHref').value=item.href;
+    $('#existingBtnHref').disabled=!item.link;
+    const state=window.__namaaButtonOverrides?.[id]||{};
+    $('#existingBtnLabel').value=state.label??item.label;
+    $('#existingBtnHref').value=state.href??item.href;
+    $('#existingBtnStyle').value=state.style||'default';
+    $('#existingBtnVisible').checked=!(state.deleted||state.visible===false);
+  }
+  async function loadExistingButtons(){
+    const host=$('#cmsExistingButtonsList');if(!host)return;
+    host.replaceChildren();
+    host.textContent='جارٍ تحميل أزرار الموقع...';
+    try{
+      const content=await readButtonContent();
+      const overrides=content.button_overrides&&typeof content.button_overrides==='object'?content.button_overrides:{};
+      window.__namaaButtonOverrides=overrides;
+      host.replaceChildren();
+      platformButtons.forEach(item=>{
+        const state=overrides[item.id]||{};
+        const hidden=!!(state.deleted||state.visible===false);
+        const label=state.label||item.label;
+        const href=item.link?(state.href||item.href):'زر تنفيذ النموذج';
+        const actions=[
+          button('تعديل','btn-outline',()=>{const select=$('#existingBtnId');if(select){select.value=item.id;fillExistingButton(item.id);$('#existingBtnLabel').scrollIntoView({behavior:'smooth',block:'center'});}}),
+          button(hidden?'استرجاع':'إخفاء','btn-outline',()=>setExistingButtonVisibility(item.id,!hidden)),
+        ];
+        host.append(itemCard(label,item.area+' · '+href,hidden?'draft':'published',actions));
+      });
+    }catch(error){host.textContent='تعذر تحميل أزرار المنصة: '+(error?.message||String(error));}
+  }
+  document.addEventListener('submit',async e=>{
+    if(e.target.id!=='cmsExistingButtonsForm')return;
+    e.preventDefault();
+    const id=$('#existingBtnId').value,item=platformButtons.find(x=>x.id===id);
+    if(!item)return;
+    const label=$('#existingBtnLabel').value.trim(),href=$('#existingBtnHref').value.trim();
+    if(!label){toast('نص الزر مطلوب','error');return;}
+    if(item.link&&!href){toast('رابط الزر مطلوب','error');return;}
+    if(item.link&&/^(javascript|data|vbscript):/i.test(href)){toast('نوع الرابط غير مسموح','error');return;}
+    try{
+      const content=await readButtonContent();
+      const overrides=content.button_overrides&&typeof content.button_overrides==='object'?{...content.button_overrides}:{};
+      overrides[id]={...(overrides[id]||{}),label,style:$('#existingBtnStyle').value,visible:$('#existingBtnVisible').checked,deleted:false};
+      if(item.link)overrides[id].href=href;else delete overrides[id].href;
+      const {error}=await namaaSupabase.from('site_content').upsert({id:'main',content:{...content,button_overrides:overrides},updated_at:new Date().toISOString()});
+      if(error)throw error;
+      toast('تم حفظ تعديلات الزر');
+      await loadExistingButtons();
+    }catch(error){toast('تعذر حفظ الزر: '+(error?.message||String(error)),'error');}
+  });
+  async function setExistingButtonVisibility(id,visible){
+    try{
+      const content=await readButtonContent();
+      const overrides=content.button_overrides&&typeof content.button_overrides==='object'?{...content.button_overrides}:{};
+      overrides[id]={...(overrides[id]||{}),visible,deleted:!visible};
+      const {error}=await namaaSupabase.from('site_content').upsert({id:'main',content:{...content,button_overrides:overrides},updated_at:new Date().toISOString()});
+      if(error)throw error;
+      toast(visible?'تم استرجاع الزر':'تم إخفاء الزر');
+      await loadExistingButtons();
+      if(editingExistingButton===id)fillExistingButton(id);
+    }catch(error){toast('تعذر تحديث الزر: '+(error?.message||String(error)),'error');}
+  }
+
   async function loadMedia() {
     const host=$('#cmsMediaList');host.replaceChildren();
     const {data,error}=await namaaSupabase.storage.from('namaa-media').list('',{limit:100,sortBy:{column:'created_at',order:'desc'}});
