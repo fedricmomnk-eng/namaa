@@ -74,6 +74,7 @@
       ['pages','الصفحات','إنشاء صفحات مستقلة وإدارتها ونشرها.','cmsPageForm','cmsPagesList'],
       ['sections','ترتيب الأقسام','التحكم في ظهور أقسام الصفحة الرئيسية وترتيبها.','cmsSectionsForm','cmsSectionsList'],
       ['packages','إدارة الباقات','إضافة وتعديل وحذف الباقات التي تظهر في الموقع.','cmsPackagesForm','cmsPackagesList'],
+      ['buttons','إدارة الأزرار','إضافة وتعديل وحذف أزرار الموقع والتحكم في أماكن ظهورها.','cmsButtonsForm','cmsButtonsList'],
       ['media','مكتبة الوسائط','رفع الصور إلى مكتبة نماء واستخدام روابطها في المشاريع.','cmsMediaForm','cmsMediaList']
     ];
     configs.forEach(([id,label,desc,formId,listId])=>{
@@ -96,6 +97,7 @@
     if(id==='cms-pages')loadPages();
     if(id==='cms-sections'){buildSectionForm();loadSections();}
     if(id==='cms-packages'){buildPackageForm();loadPackages();}
+    if(id==='cms-buttons'){buildButtonForm();loadButtons();}
     if(id==='cms-media')loadMedia();
   }
   function addInput(form,label,id,type='text',value='',full=false,placeholder='') {form.append(field(label,id,type,value,full,placeholder));}
@@ -362,6 +364,87 @@
       const {error}=await namaaSupabase.from('site_content').upsert({id:'main',content:{...content,packages:next},updated_at:new Date().toISOString()});
       if(error)throw error;toast('تم حذف الباقة');await loadPackages();
     }catch(error){toast('تعذر حذف الباقة: '+error.message,'error');}
+  }
+
+
+  // Button manager: custom buttons are stored in the admin-protected site_content JSON.
+  let editingButton=null;
+  async function readButtonContent(){
+    const {data,error}=await namaaSupabase.from('site_content').select('content').eq('id','main').maybeSingle();
+    if(error)throw error;
+    return data?.content||{};
+  }
+  function buildButtonForm(){
+    const form=$('#cmsButtonsForm');if(!form)return;
+    form.replaceChildren();editingButton=null;
+    const heading=document.createElement('h3');heading.className='full';heading.textContent='إضافة زر جديد';form.append(heading);
+    addInput(form,'نص الزر','btnLabel');
+    addInput(form,'الرابط أو الوجهة','btnHref','text','',false,'مثال: #contact أو https://example.com أو tel:+966...');
+    const place=document.createElement('label');place.innerHTML='<span>مكان ظهور الزر</span><select id="btnPlacement"><option value="header">شريط التنقل العلوي</option><option value="hero">قسم البداية (Hero)</option><option value="cta">قسم الدعوة للعمل</option><option value="footer">تذييل الموقع</option></select>';form.append(place);
+    const style=document.createElement('label');style.innerHTML='<span>شكل الزر</span><select id="btnStyle"><option value="primary">أساسي</option><option value="outline">إطار</option><option value="mint">مميز</option></select>';form.append(style);
+    const visible=document.createElement('label');visible.className='cms-check';visible.innerHTML='<input id="btnVisible" type="checkbox" checked> إظهار الزر على الموقع';form.append(visible);
+    addInput(form,'ترتيب العرض','btnOrder','number','1');
+    addActions(form,'إضافة الزر');
+  }
+  function editManagedButton(row){
+    editingButton=row.id;
+    $('#btnLabel').value=row.label||'';$('#btnHref').value=row.href||'';
+    $('#btnPlacement').value=row.placement||'header';$('#btnStyle').value=row.style||'primary';
+    $('#btnVisible').checked=row.visible!==false;$('#btnOrder').value=String(row.sort_order||1);
+    const heading=$('#cmsButtonsForm h3');if(heading)heading.textContent='تعديل الزر';
+    const submit=$('#cmsButtonsForm button[type="submit"]');if(submit)submit.textContent='حفظ التعديلات';
+    $('#btnLabel').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  async function loadButtons(){
+    const host=$('#cmsButtonsList');if(!host)return;host.replaceChildren();
+    try{
+      const content=await readButtonContent(),rows=Array.isArray(content.buttons)?content.buttons:[];
+      if(!rows.length){host.innerHTML='<div class="cms-empty">لا توجد أزرار مضافة. استخدم النموذج لإضافة أول زر.</div>';return;}
+      rows.sort((x,y)=>(x.sort_order||0)-(y.sort_order||0));
+      const places={header:'شريط التنقل',hero:'قسم البداية',cta:'الدعوة للعمل',footer:'التذييل'};
+      rows.forEach(row=>{
+        const actions=[
+          button('تعديل','btn-outline',()=>editManagedButton(row)),
+          button(row.visible===false?'إظهار':'إخفاء','btn-outline',()=>toggleManagedButton(row)),
+          button('حذف','btn-danger',()=>deleteManagedButton(row))
+        ];
+        host.append(itemCard(row.label||'زر بدون اسم',(places[row.placement]||row.placement)+' · '+(row.href||''),row.visible===false?'draft':'published',actions));
+      });
+    }catch(error){host.textContent='تعذر تحميل الأزرار: '+error.message;}
+  }
+  document.addEventListener('submit',async e=>{
+    if(e.target.id!=='cmsButtonsForm')return;
+    e.preventDefault();
+    const label=$('#btnLabel').value.trim(),href=$('#btnHref').value.trim(),sort_order=Number($('#btnOrder').value);
+    if(!label||!href){toast('نص الزر والرابط مطلوبان','error');return;}
+    if(!Number.isInteger(sort_order)||sort_order<1||sort_order>99){toast('الترتيب يجب أن يكون من 1 إلى 99','error');return;}
+    if(/^(javascript|data|vbscript):/i.test(href)){toast('نوع الرابط غير مسموح','error');return;}
+    try{
+      const content=await readButtonContent(),rows=Array.isArray(content.buttons)?content.buttons:[];
+      const record={id:editingButton||('btn-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36))),
+        label,href,placement:$('#btnPlacement').value,style:$('#btnStyle').value,
+        visible:$('#btnVisible').checked,sort_order};
+      const next=editingButton?rows.map(x=>x.id===editingButton?record:x):[...rows,record];
+      const {error}=await namaaSupabase.from('site_content').upsert({id:'main',content:{...content,buttons:next},updated_at:new Date().toISOString()});
+      if(error)throw error;
+      toast(editingButton?'تم تعديل الزر':'تمت إضافة الزر');buildButtonForm();await loadButtons();
+    }catch(error){toast('تعذر حفظ الزر: '+error.message,'error');}
+  });
+  async function toggleManagedButton(row){
+    try{
+      const content=await readButtonContent(),rows=Array.isArray(content.buttons)?content.buttons:[];
+      const next=rows.map(x=>x.id===row.id?{...x,visible:x.visible===false}:x);
+      const {error}=await namaaSupabase.from('site_content').upsert({id:'main',content:{...content,buttons:next},updated_at:new Date().toISOString()});
+      if(error)throw error;toast('تم تحديث ظهور الزر');await loadButtons();
+    }catch(error){toast('تعذر تحديث الزر: '+error.message,'error');}
+  }
+  async function deleteManagedButton(row){
+    if(!confirm('حذف الزر «'+row.label+'» نهائيًا؟'))return;
+    try{
+      const content=await readButtonContent(),rows=Array.isArray(content.buttons)?content.buttons:[];
+      const {error}=await namaaSupabase.from('site_content').upsert({id:'main',content:{...content,buttons:rows.filter(x=>x.id!==row.id)},updated_at:new Date().toISOString()});
+      if(error)throw error;toast('تم حذف الزر');await loadButtons();
+    }catch(error){toast('تعذر حذف الزر: '+error.message,'error');}
   }
 
   async function loadMedia() {
