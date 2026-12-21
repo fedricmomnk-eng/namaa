@@ -74,7 +74,8 @@
       ['pages','الصفحات','إنشاء صفحات مستقلة وإدارتها ونشرها.','cmsPageForm','cmsPagesList'],
       ['sections','ترتيب الأقسام','التحكم في ظهور أقسام الصفحة الرئيسية وترتيبها.','cmsSectionsForm','cmsSectionsList'],
       ['packages','إدارة الباقات','إضافة وتعديل وحذف الباقات التي تظهر في الموقع.','cmsPackagesForm','cmsPackagesList'],
-      ['buttons','إدارة الأزرار','إضافة وتعديل وحذف أزرار الموقع والتحكم في أماكن ظهورها.','cmsButtonsForm','cmsButtonsList'],
+      ['buttons','إدارة الأزرار','إضافة وتعديل وحذف الأزرار الجديدة التي تنشئها من لوحة الإدارة.','cmsButtonsForm','cmsButtonsList'],
+      ['existing-buttons','أزرار المنصة','إدارة الأزرار الموجودة أصلًا في الموقع: تعديل النص والرابط والمظهر أو إخفاؤها وحذفها.','cmsExistingButtonsForm','cmsExistingButtonsList'],
       ['media','مكتبة الوسائط','رفع الصور إلى مكتبة نماء واستخدام روابطها في المشاريع.','cmsMediaForm','cmsMediaList']
     ];
     configs.forEach(([id,label,desc,formId,listId])=>{
@@ -98,6 +99,7 @@
     if(id==='cms-sections'){buildSectionForm();loadSections();}
     if(id==='cms-packages'){buildPackageForm();loadPackages();}
     if(id==='cms-buttons'){buildButtonForm();loadButtons();}
+    if(id==='cms-existing-buttons'){buildExistingButtonForm();loadExistingButtons();}
     if(id==='cms-media')loadMedia();
   }
   function addInput(form,label,id,type='text',value='',full=false,placeholder='') {form.append(field(label,id,type,value,full,placeholder));}
