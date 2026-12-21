@@ -12,11 +12,132 @@ function toast(message,type='success'){
 }
 function showAdmin(){loginScreen.style.display='none';adminLayout.classList.add('active');loadFormData();window.dispatchEvent(new Event('namaa:admin-ready'));}
 function showLogin(){loginScreen.style.display='flex';adminLayout.classList.remove('active');}
+let managedContactCards=null;
+let editingContactCardId=null;
+
+function legacyContactCards(values={}){
+ return [
+  {id:'contact-phone',title:values.contactPhoneTitle||'واتساب / اتصال',value:values.contactPhone||'',icon:'phone',visible:true,sort_order:1},
+  {id:'contact-email',title:values.contactEmailTitle||'البريد الإلكتروني',value:values.contactEmail||'',icon:'mail',visible:true,sort_order:2},
+  {id:'contact-location',title:values.contactLocationTitle||'الموقع',value:values.contactLocation||'',icon:'map-pin',visible:true,sort_order:3},
+  {id:'contact-hours',title:values.contactHoursTitle||'ساعات العمل',value:values.contactHours||'',icon:'clock',visible:true,sort_order:4}
+ ];
+}
+function loadContactCards(values={}){
+ const saved=values.contact_cards;
+ managedContactCards=Array.isArray(saved)
+  ? saved.map((card,index)=>({...card,sort_order:Number(card.sort_order)||index+1}))
+  : legacyContactCards(values);
+ managedContactCards.sort((a,b)=>a.sort_order-b.sort_order);
+ managedContactCards.forEach((card,index)=>card.sort_order=index+1);
+ resetContactCardEditor();
+ renderContactCards();
+}
+function makeContactAction(label,handler,variant='btn-outline'){
+ const button=document.createElement('button');button.type='button';button.className='btn '+variant;
+ button.textContent=label;button.style.cssText='padding:7px 11px;font-size:.82rem;min-height:36px';
+ button.addEventListener('click',handler);return button;
+}
+function renderContactCards(){
+ const host=document.getElementById('contactCardsList');if(!host||!Array.isArray(managedContactCards))return;
+ host.replaceChildren();
+ if(!managedContactCards.length){
+  const empty=document.createElement('div');empty.textContent='لا توجد بطاقات تواصل. الموقع سيعرض هذا الجزء فارغًا حتى تضيف بطاقة جديدة.';
+  empty.style.cssText='padding:22px;text-align:center;color:#64748b;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px';
+  host.append(empty);return;
+ }
+ managedContactCards.forEach((card,index)=>{
+  const row=document.createElement('article');
+  row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:14px;border:1px solid #e2e8f0;border-radius:12px;background:#fff';
+  const details=document.createElement('div');details.style.cssText='min-width:180px;flex:1';
+  const title=document.createElement('strong');title.textContent=card.title||'بطاقة بدون عنوان';title.style.cssText='display:block;color:#0A2540;margin-bottom:4px';
+  const value=document.createElement('div');value.textContent=card.value||'بدون محتوى';value.style.cssText='color:#64748b;font-size:.88rem;white-space:pre-wrap;overflow-wrap:anywhere';
+  const meta=document.createElement('small');meta.textContent=(card.icon||'link')+' · '+(card.visible===false?'مخفية':'ظاهرة');
+  meta.style.cssText='display:block;color:'+(card.visible===false?'#b45309':'#0f766e')+';margin-top:5px';
+  details.append(title,value,meta);
+  const actions=document.createElement('div');actions.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
+  actions.append(
+   makeContactAction('تعديل',()=>editContactCard(card.id)),
+   makeContactAction(card.visible===false?'إظهار':'إخفاء',()=>toggleContactCard(card.id)),
+   makeContactAction('↑',()=>moveContactCard(index,-1)),
+   makeContactAction('↓',()=>moveContactCard(index,1)),
+   makeContactAction('حذف نهائي',()=>deleteContactCard(card.id),'btn-danger')
+  );
+  row.append(details,actions);host.append(row);
+ });
+}
+function resetContactCardEditor(){
+ editingContactCardId=null;
+ const title=document.getElementById('contactCardTitle');
+ const value=document.getElementById('contactCardValue');
+ const icon=document.getElementById('contactCardIcon');
+ const href=document.getElementById('contactCardHref');
+ const save=document.getElementById('contactCardSaveBtn');
+ const cancel=document.getElementById('contactCardCancelBtn');
+ if(title)title.value='';
+ if(value)value.value='';
+ if(icon)icon.value='phone';
+ if(href)href.value='';
+ if(save)save.textContent='إضافة البطاقة';
+ if(cancel)cancel.style.display='none';
+ const heading=document.getElementById('contactCardEditorTitle');
+ if(heading)heading.textContent='إضافة بطاقة جديدة';
+}
+function editContactCard(id){
+ const card=managedContactCards?.find(item=>item.id===id);if(!card)return;
+ editingContactCardId=id;
+ document.getElementById('contactCardTitle').value=card.title||'';
+ document.getElementById('contactCardValue').value=card.value||'';
+ document.getElementById('contactCardIcon').value=card.icon||'link';
+ document.getElementById('contactCardHref').value=card.href||'';
+ document.getElementById('contactCardSaveBtn').textContent='حفظ تعديلات البطاقة';
+ document.getElementById('contactCardCancelBtn').style.display='inline-flex';
+ document.getElementById('contactCardEditorTitle').textContent='تعديل بطاقة: '+(card.title||'');
+ document.getElementById('contactCardTitle').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function moveContactCard(index,direction){
+ const target=index+direction;if(target<0||target>=managedContactCards.length)return;
+ [managedContactCards[index],managedContactCards[target]]=[managedContactCards[target],managedContactCards[index]];
+ managedContactCards.forEach((card,i)=>card.sort_order=i+1);renderContactCards();
+}
+function toggleContactCard(id){
+ const card=managedContactCards.find(item=>item.id===id);if(!card)return;
+ card.visible=card.visible===false;renderContactCards();
+}
+function deleteContactCard(id){
+ const card=managedContactCards.find(item=>item.id===id);if(!card)return;
+ if(!confirm('حذف بطاقة «'+(card.title||'بدون عنوان')+'» نهائيًا من الموقع؟'))return;
+ managedContactCards=managedContactCards.filter(item=>item.id!==id);
+ if(editingContactCardId===id)resetContactCardEditor();
+ managedContactCards.forEach((item,index)=>item.sort_order=index+1);renderContactCards();
+}
+document.getElementById('contactCardSaveBtn')?.addEventListener('click',()=>{
+ const title=document.getElementById('contactCardTitle').value.trim();
+ const value=document.getElementById('contactCardValue').value.trim();
+ const icon=document.getElementById('contactCardIcon').value;
+ const href=document.getElementById('contactCardHref').value.trim();
+ if(!title){toast('اكتب عنوان البطاقة أولاً','error');return;}
+ if(!value){toast('اكتب المحتوى الذي سيظهر في البطاقة','error');return;}
+ if(href&&!/^(https?:\/\/|mailto:|tel:|#)/i.test(href)){toast('الرابط يجب أن يبدأ بـ https:// أو mailto: أو tel: أو #','error');return;}
+ if(editingContactCardId){
+  const card=managedContactCards.find(item=>item.id===editingContactCardId);
+  if(card)Object.assign(card,{title,value,icon,href});
+  toast('تم تعديل البطاقة في القائمة');
+ }else{
+  const id='contact-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+  managedContactCards.push({id,title,value,icon,href,visible:true,sort_order:managedContactCards.length+1});
+  toast('تمت إضافة البطاقة إلى القائمة');
+ }
+ resetContactCardEditor();renderContactCards();
+});
+document.getElementById('contactCardCancelBtn')?.addEventListener('click',resetContactCardEditor);
+
 async function loadFormData(){
  const values=await loadPublishedContent();
  document.querySelectorAll('[data-key]').forEach(input=>{
   if(values[input.dataset.key]!==undefined) input.value=values[input.dataset.key];
  });
+ loadContactCards(values);
 }
 async function checkSession(){
  if(!window.namaaSupabase){
@@ -82,6 +203,7 @@ document.getElementById('saveBtn').addEventListener('click',async()=>{
   if(readError)throw readError;
   const merged={...(current?.content||{}),...content};
   if(Array.isArray(current?.content?.packages))merged.packages=current.content.packages;
+  if(Array.isArray(managedContactCards))merged.contact_cards=managedContactCards.map((card,index)=>({...card,sort_order:index+1}));
   const {error}=await namaaSupabase.from('site_content').upsert({
    id:'main',content:merged,updated_at:new Date().toISOString()
   });
@@ -100,6 +222,7 @@ document.getElementById('resetBtn').addEventListener('click',async()=>{
  if(Array.isArray(preserved.packages))next.packages=preserved.packages;
  if(Array.isArray(preserved.buttons))next.buttons=preserved.buttons;
  if(preserved.button_overrides&&typeof preserved.button_overrides==='object')next.button_overrides=preserved.button_overrides;
+ if(Array.isArray(preserved.contact_cards))next.contact_cards=preserved.contact_cards;
  const {error}=await namaaSupabase.from('site_content').upsert({
   id:'main',content:next,updated_at:new Date().toISOString()
  });
