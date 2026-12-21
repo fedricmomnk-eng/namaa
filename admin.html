@@ -729,47 +729,62 @@
       <!-- Panel: Contact -->
       <div class="panel" id="panel-contact">
         <div class="card">
-          <h2>بطاقات التواصل الظاهرة بجانب نموذج الطلب</h2>
+          <h2>إدارة بطاقات التواصل الجانبية</h2>
           <p style="color:var(--text-muted);margin-bottom:18px;font-size:.92rem;">
-            عدّل عنوان كل بطاقة والنص الذي يظهر أسفله. ستظهر التغييرات في الجزء الجانبي من قسم «تواصل معنا» بالموقع.
+            هنا تتحكم في البطاقات التي تظهر بجانب نموذج التواصل. احذفها نهائيًا، أخفِها، أو أضف بطاقات جديدة من اختيارك.
           </p>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>عنوان بطاقة الهاتف / واتساب</label>
-              <input type="text" data-key="contactPhoneTitle" placeholder="واتساب / اتصال" />
+          <div style="display:flex;justify-content:flex-start;margin-bottom:12px;">
+            <button type="button" class="btn btn-danger" id="contactCardsDeleteAllBtn">حذف جميع البطاقات</button>
+          </div>
+          <div id="contactCardsList" style="display:grid;gap:12px;margin-bottom:24px;"></div>
+          <div style="border:1px solid #dbe3ec;border-radius:14px;padding:18px;background:#f8fafc;">
+            <h3 id="contactCardEditorTitle" style="margin-bottom:14px;color:var(--navy);">إضافة بطاقة جديدة</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="contactCardTitle">عنوان البطاقة</label>
+                <input id="contactCardTitle" type="text" placeholder="مثال: الدعم الفني" />
+              </div>
+              <div class="form-group">
+                <label for="contactCardIcon">الأيقونة</label>
+                <select id="contactCardIcon">
+                  <option value="phone">هاتف</option>
+                  <option value="mail">بريد إلكتروني</option>
+                  <option value="map-pin">موقع</option>
+                  <option value="clock">وقت</option>
+                  <option value="message">رسالة</option>
+                  <option value="globe">موقع إلكتروني</option>
+                  <option value="building">شركة / مكتب</option>
+                  <option value="link">رابط</option>
+                  <option value="star">مميز</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label for="contactCardValue">المحتوى الذي يظهر أسفل العنوان</label>
+                <textarea id="contactCardValue" rows="2" placeholder="اكتب رقمًا أو بريدًا أو عنوانًا أو أي معلومة تريد عرضها"></textarea>
+              </div>
+              <div class="form-group full">
+                <label for="contactCardHref">رابط اختياري عند الضغط على البطاقة</label>
+                <input id="contactCardHref" type="text" dir="ltr" style="text-align:left;" placeholder="https://... أو mailto:... أو tel:... أو اتركه فارغًا" />
+              </div>
             </div>
-            <div class="form-group">
-              <label>رقم الجوال / واتساب</label>
-              <input type="text" data-key="contactPhone" dir="ltr" style="text-align:right;" />
-            </div>
-            <div class="form-group">
-              <label>عنوان بطاقة البريد الإلكتروني</label>
-              <input type="text" data-key="contactEmailTitle" placeholder="البريد الإلكتروني" />
-            </div>
-            <div class="form-group">
-              <label>البريد الإلكتروني</label>
-              <input type="email" data-key="contactEmail" dir="ltr" style="text-align:right;" />
-            </div>
-            <div class="form-group">
-              <label>عنوان بطاقة الموقع</label>
-              <input type="text" data-key="contactLocationTitle" placeholder="الموقع" />
-            </div>
-            <div class="form-group">
-              <label>الموقع أو العنوان</label>
-              <input type="text" data-key="contactLocation" />
-            </div>
-            <div class="form-group">
-              <label>عنوان بطاقة ساعات العمل</label>
-              <input type="text" data-key="contactHoursTitle" placeholder="ساعات العمل" />
-            </div>
-            <div class="form-group">
-              <label>ساعات العمل</label>
-              <input type="text" data-key="contactHours" />
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+              <button type="button" class="btn btn-primary" id="contactCardSaveBtn">إضافة البطاقة</button>
+              <button type="button" class="btn btn-outline" id="contactCardCancelBtn" style="display:none;">إلغاء التعديل</button>
             </div>
           </div>
           <p style="color:var(--text-muted);margin-top:14px;font-size:.86rem;">
-            بعد التعديل اضغط «حفظ التغييرات» أعلى لوحة الإدارة لنشرها على الموقع.
+            بعد الإضافة أو الحذف أو التعديل، اضغط «حفظ التغييرات» أعلى لوحة الإدارة لنشر الشكل الجديد على الموقع.
           </p>
+        </div>
+        <div hidden aria-hidden="true">
+          <input type="hidden" data-key="contactPhoneTitle" />
+          <input type="hidden" data-key="contactPhone" />
+          <input type="hidden" data-key="contactEmailTitle" />
+          <input type="hidden" data-key="contactEmail" />
+          <input type="hidden" data-key="contactLocationTitle" />
+          <input type="hidden" data-key="contactLocation" />
+          <input type="hidden" data-key="contactHoursTitle" />
+          <input type="hidden" data-key="contactHours" />
         </div>
       </div>
 
