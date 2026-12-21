@@ -13,6 +13,29 @@
       return;
     }
     const jobs=[];
+
+    jobs.push((async()=>{
+      const {data,error}=await db.from('site_content').select('content').eq('id','main').maybeSingle();
+      if(error){console.error('NAMAA buttons:',error.message);return;}
+      const rows=Array.isArray(data?.content?.buttons)?data.content.buttons:[];
+      const targets={header:$('#nav'),hero:$('.hero .container'),cta:$('.cta .cta-box'),footer:$('.footer .footer-grid')};
+      rows.filter(x=>x.visible!==false&&targets[x.placement]&&x.label&&x.href&&!/^(javascript|data|vbscript):/i.test(x.href))
+        .sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).forEach(row=>{
+          const link=node('a','btn '+({primary:'btn-primary',outline:'btn-outline',mint:'btn-mint'}[row.style]||'btn-primary'),row.label);
+          link.href=row.href;
+          if(/^https?:\/\//i.test(row.href)){link.target='_blank';link.rel='noopener noreferrer';}
+          link.dataset.namaaManagedButton=row.id||'';
+          if(row.placement==='header'){
+            const li=node('li');li.dataset.namaaManagedButtonItem=row.id||'';
+            link.classList.add('nav-link');li.append(link);targets.header.append(li);
+          }else{
+            link.style.margin='8px';
+            if(row.placement==='hero')link.classList.add('btn-lg');
+            targets[row.placement].append(link);
+          }
+        });
+    })());
+
     if(grid) jobs.push((async()=>{
       const {data,error}=await db.from('projects').select('title,category,description,image_url,project_url,featured').eq('status','published').order('sort_order').order('created_at',{ascending:false});
       if(error){console.error('NAMAA projects:',error.message);grid.replaceChildren(node('p','portfolio-empty','تعذر تحميل المشاريع حاليًا. راجع إعدادات قاعدة البيانات والصلاحيات.'));return;}

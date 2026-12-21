@@ -93,8 +93,14 @@ document.getElementById('saveBtn').addEventListener('click',async()=>{
 });
 document.getElementById('resetBtn').addEventListener('click',async()=>{
  if(!confirm('إعادة المحتوى الافتراضي ونشره؟'))return;
+ const {data:current,error:readError}=await namaaSupabase.from('site_content').select('content').eq('id','main').maybeSingle();
+ if(readError){toast('تعذر قراءة المحتوى: '+readError.message,'error');return;}
+ const preserved={...(current?.content||{})};
+ const next={...DEFAULT_CONTENT};
+ if(Array.isArray(preserved.packages))next.packages=preserved.packages;
+ if(Array.isArray(preserved.buttons))next.buttons=preserved.buttons;
  const {error}=await namaaSupabase.from('site_content').upsert({
-  id:'main',content:DEFAULT_CONTENT,updated_at:new Date().toISOString()
+  id:'main',content:next,updated_at:new Date().toISOString()
  });
  if(error){toast('تعذر إعادة التعيين: '+error.message,'error');return;}
  await loadFormData();toast('تمت إعادة المحتوى الافتراضي');
