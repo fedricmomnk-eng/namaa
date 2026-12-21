@@ -41,6 +41,8 @@ function makeContactAction(label,handler,variant='btn-outline'){
 function renderContactCards(){
  const host=document.getElementById('contactCardsList');if(!host||!Array.isArray(managedContactCards))return;
  host.replaceChildren();
+ const deleteAll=document.getElementById('contactCardsDeleteAllBtn');
+ if(deleteAll)deleteAll.disabled=managedContactCards.length===0;
  if(!managedContactCards.length){
   const empty=document.createElement('div');empty.textContent='لا توجد بطاقات تواصل. الموقع سيعرض هذا الجزء فارغًا حتى تضيف بطاقة جديدة.';
   empty.style.cssText='padding:22px;text-align:center;color:#64748b;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px';
@@ -131,6 +133,14 @@ document.getElementById('contactCardSaveBtn')?.addEventListener('click',()=>{
  resetContactCardEditor();renderContactCards();
 });
 document.getElementById('contactCardCancelBtn')?.addEventListener('click',resetContactCardEditor);
+document.getElementById('contactCardsDeleteAllBtn')?.addEventListener('click',()=>{
+ if(!Array.isArray(managedContactCards)||!managedContactCards.length)return;
+ if(!confirm('حذف جميع بطاقات التواصل من الموقع نهائيًا؟'))return;
+ managedContactCards=[];
+ resetContactCardEditor();
+ renderContactCards();
+ toast('تم حذف جميع البطاقات من القائمة. اضغط حفظ التغييرات للنشر.');
+});
 
 async function loadFormData(){
  const values=await loadPublishedContent();
