@@ -221,23 +221,64 @@ function applyContent(content = getContent()) {
   // Contact header
   setSectionHeader('#contact', c.contactTag, c.contactTitle, c.contactDesc);
 
-  // Contact info
-  const infoCards = document.querySelectorAll('.info-card');
-  if (infoCards[0]) {
-    setTextIn(infoCards[0], 'h4', c.contactPhoneTitle);
-    setTextIn(infoCards[0], 'p', c.contactPhone);
-  }
-  if (infoCards[1]) {
-    setTextIn(infoCards[1], 'h4', c.contactEmailTitle);
-    setTextIn(infoCards[1], 'p', c.contactEmail);
-  }
-  if (infoCards[2]) {
-    setTextIn(infoCards[2], 'h4', c.contactLocationTitle);
-    setTextIn(infoCards[2], 'p', c.contactLocation);
-  }
-  if (infoCards[3]) {
-    setTextIn(infoCards[3], 'h4', c.contactHoursTitle);
-    setTextIn(infoCards[3], 'p', c.contactHours);
+  // Contact cards are fully managed from the admin panel.
+  const contactInfo = document.querySelector('.contact-info');
+  if (contactInfo) {
+    const fallbackCards = [
+      {id:'contact-phone',title:c.contactPhoneTitle||'واتساب / اتصال',value:c.contactPhone||'',icon:'phone'},
+      {id:'contact-email',title:c.contactEmailTitle||'البريد الإلكتروني',value:c.contactEmail||'',icon:'mail'},
+      {id:'contact-location',title:c.contactLocationTitle||'الموقع',value:c.contactLocation||'',icon:'map-pin'},
+      {id:'contact-hours',title:c.contactHoursTitle||'ساعات العمل',value:c.contactHours||'',icon:'clock'}
+    ];
+    const sourceCards = Array.isArray(c.contact_cards) ? c.contact_cards : fallbackCards;
+    const visibleCards = sourceCards
+      .filter(card => card && card.visible !== false && (String(card.title||'').trim() || String(card.value||'').trim()))
+      .slice()
+      .sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0));
+    const iconMarkup = {
+      phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+      mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/>',
+      'map-pin':'<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+      clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+      message:'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-4.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 4H13a8.5 8.5 0 0 1 8 7.5Z"/>',
+      globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
+      building:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 21V9h6v12M7 7h.01M17 7h.01M7 11h.01M17 11h.01"/>',
+      link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+      star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8l-6.2 3.2L7 14.2l-5-4.9 6.9-1L12 2Z"/>'
+    };
+    contactInfo.replaceChildren();
+    visibleCards.forEach(card => {
+      const article=document.createElement('div');article.className='info-card';
+      const iconBox=document.createElement('div');iconBox.className='info-icon';
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('width','24');svg.setAttribute('height','24');svg.setAttribute('viewBox','0 0 24 24');
+      svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');
+      svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
+      svg.innerHTML=iconMarkup[card.icon]||iconMarkup.link;iconBox.append(svg);
+      const details=document.createElement('div');
+      const heading=document.createElement('h4');heading.textContent=card.title||'';
+      const value=document.createElement('p');
+      const valueText=String(card.value??'');
+      const href=String(card.href??'').trim();
+      if(href&&/^(https?:\/\/|mailto:|tel:|#)/i.test(href)){
+        const anchor=document.createElement('a');anchor.className='info-card-value-link';anchor.textContent=valueText;anchor.href=href;
+        if(/^https?:\/\//i.test(href)){anchor.target='_blank';anchor.rel='noopener noreferrer';}
+        value.append(anchor);
+      }else value.textContent=valueText;
+      details.append(heading);
+      if(valueText)details.append(value);
+      article.append(iconBox,details);contactInfo.append(article);
+    });
+    contactInfo.hidden=visibleCards.length===0;
+    const contactGrid=contactInfo.closest('.contact-grid');
+    if(contactGrid){
+      contactGrid.classList.toggle('contact-grid-no-info',visibleCards.length===0);
+      if(!document.getElementById('namaa-contact-cards-style')){
+        const style=document.createElement('style');style.id='namaa-contact-cards-style';
+        style.textContent='.contact-grid.contact-grid-no-info{grid-template-columns:minmax(0,900px);justify-content:center}.contact-grid-no-info .contact-form{grid-column:1;width:100%;justify-self:center}.contact-info[hidden]{display:none!important}.info-card .info-card-value-link{color:inherit;text-decoration:none}';
+        document.head.append(style);
+      }
+    }
   }
 
   // Footer
