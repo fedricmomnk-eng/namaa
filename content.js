@@ -69,9 +69,13 @@ const DEFAULT_CONTENT = {
   contactTag: 'تواصل معنا',
   contactTitle: 'لنبدأ مشروعك معاً',
   contactDesc: 'أرسل طلبك وسنتواصل معك خلال ساعات',
+  contactPhoneTitle: 'واتساب / اتصال',
   contactPhone: '+966 50 000 0000',
+  contactEmailTitle: 'البريد الإلكتروني',
   contactEmail: 'info@namaa.sa',
+  contactLocationTitle: 'الموقع',
   contactLocation: 'الرياض، المملكة العربية السعودية',
+  contactHoursTitle: 'ساعات العمل',
   contactHours: 'السبت - الخميس: 9 ص - 6 م',
 
   // Footer
@@ -219,10 +223,22 @@ function applyContent(content = getContent()) {
 
   // Contact info
   const infoCards = document.querySelectorAll('.info-card');
-  if (infoCards[0]) setTextIn(infoCards[0], 'p', c.contactPhone);
-  if (infoCards[1]) setTextIn(infoCards[1], 'p', c.contactEmail);
-  if (infoCards[2]) setTextIn(infoCards[2], 'p', c.contactLocation);
-  if (infoCards[3]) setTextIn(infoCards[3], 'p', c.contactHours);
+  if (infoCards[0]) {
+    setTextIn(infoCards[0], 'h4', c.contactPhoneTitle);
+    setTextIn(infoCards[0], 'p', c.contactPhone);
+  }
+  if (infoCards[1]) {
+    setTextIn(infoCards[1], 'h4', c.contactEmailTitle);
+    setTextIn(infoCards[1], 'p', c.contactEmail);
+  }
+  if (infoCards[2]) {
+    setTextIn(infoCards[2], 'h4', c.contactLocationTitle);
+    setTextIn(infoCards[2], 'p', c.contactLocation);
+  }
+  if (infoCards[3]) {
+    setTextIn(infoCards[3], 'h4', c.contactHoursTitle);
+    setTextIn(infoCards[3], 'p', c.contactHours);
+  }
 
   // Footer
   const footerBrand = document.querySelector('.footer-brand p');
