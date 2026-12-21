@@ -17,6 +17,21 @@
     jobs.push((async()=>{
       const {data,error}=await db.from('site_content').select('content').eq('id','main').maybeSingle();
       if(error){console.error('NAMAA buttons:',error.message);return;}
+      const overrides=data?.content?.button_overrides||{};
+      document.querySelectorAll('[data-namaa-button]').forEach(el=>{
+        const state=overrides[el.dataset.namaaButton];if(!state)return;
+        if(state.deleted||state.visible===false){el.hidden=true;return;}
+        if(state.label){
+          const textNodes=[...el.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE);
+          if(textNodes.length){textNodes[0].textContent=state.label;textNodes.slice(1).forEach(n=>n.remove());}
+          else el.insertBefore(document.createTextNode(state.label),el.firstChild);
+        }
+        if(state.href&&el.tagName==='A')el.href=state.href;
+        if(state.style&&state.style!=='default'){
+          el.classList.remove('btn-primary','btn-outline','btn-mint');
+          el.classList.add('btn-'+state.style);
+        }
+      });
       const rows=Array.isArray(data?.content?.buttons)?data.content.buttons:[];
       const targets={header:$('#nav'),hero:$('.hero .container'),cta:$('.cta .cta-box'),footer:$('.footer .footer-grid')};
       rows.filter(x=>x.visible!==false&&targets[x.placement]&&x.label&&x.href&&!/^(javascript|data|vbscript):/i.test(x.href))
