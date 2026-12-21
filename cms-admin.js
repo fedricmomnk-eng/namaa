@@ -502,6 +502,7 @@
       const overrides=content.button_overrides&&typeof content.button_overrides==='object'?content.button_overrides:{};
       window.__namaaButtonOverrides=overrides;
       host.replaceChildren();
+      if(editingExistingButton)fillExistingButton(editingExistingButton);
       platformButtons.forEach(item=>{
         const state=overrides[item.id]||{};
         const hidden=!!(state.deleted||state.visible===false);
