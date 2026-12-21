@@ -23,7 +23,7 @@
         .sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).forEach(row=>{
           const link=node('a','btn '+({primary:'btn-primary',outline:'btn-outline',mint:'btn-mint'}[row.style]||'btn-primary'),row.label);
           link.href=row.href;
-          if(/^https?:\\/\\//i.test(row.href)){link.target='_blank';link.rel='noopener noreferrer';}
+          if(/^https?:\/\//i.test(row.href)){link.target='_blank';link.rel='noopener noreferrer';}
           link.dataset.namaaManagedButton=row.id||'';
           if(row.placement==='header'){
             const li=node('li');li.dataset.namaaManagedButtonItem=row.id||'';
