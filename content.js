@@ -9,18 +9,18 @@ const DEFAULT_CONTENT = {
   siteTitle: 'نماء | مواقع احترافية لنمو أعمالك',
 
   // Hero
-  heroBadge: 'منصة سعودية متخصصة',
+  heroBadge: 'منصة متخصصة',
   heroTitle: 'مواقع احترافية',
   heroHighlight: 'تنمّي أعمالك',
   heroDesc: 'نُصمم ونبيع مواقع إلكترونية جاهزة ومخصصة خصيصاً للمتاجر والمشاريع التجارية. سرعة في التسليم، تصميم عصري، وأداء عالي يضمن نمو مبيعاتك.',
   heroBtn1: 'تصفح الباقات',
   heroBtn2: 'شاهد أعمالنا',
-  stat1Num: '+350',
-  stat1Label: 'موقع تم تسليمه',
-  stat2Num: '98%',
-  stat2Label: 'رضا العملاء',
-  stat3Num: '48 ساعة',
-  stat3Label: 'متوسط التسليم',
+  stat1Num: '',
+  stat1Label: '',
+  stat2Num: '',
+  stat2Label: '',
+  stat3Num: '',
+  stat3Label: '',
 
   // Services section
   servicesTag: 'خدماتنا',
@@ -53,7 +53,7 @@ const DEFAULT_CONTENT = {
   // Portfolio
   portfolioTag: 'أعمالنا',
   portfolioTitle: 'نماذج من مواقعنا',
-  portfolioDesc: 'مشاريع حقيقية ساعدنا عملاءنا على النمو من خلالها',
+  portfolioDesc: 'نماذج تجريبية توضح الشكل الممكن لموقعك',
 
   // Why
   whyTag: 'لماذا نماء؟',
@@ -70,13 +70,13 @@ const DEFAULT_CONTENT = {
   contactTitle: 'لنبدأ مشروعك معاً',
   contactDesc: 'أرسل طلبك وسنتواصل معك خلال ساعات',
   contactPhoneTitle: 'واتساب / اتصال',
-  contactPhone: '+966 50 000 0000',
+  contactPhone: '+966 552198637',
   contactEmailTitle: 'البريد الإلكتروني',
-  contactEmail: 'info@namaa.sa',
+  contactEmail: 'fedricmomnk@gmail.com',
   contactLocationTitle: 'الموقع',
-  contactLocation: 'الرياض، المملكة العربية السعودية',
+  contactLocation: '',
   contactHoursTitle: 'ساعات العمل',
-  contactHours: 'السبت - الخميس: 9 ص - 6 م',
+  contactHours: '',
 
   // Footer
   footerDesc: 'منصة متخصصة في تصميم وبيع المواقع الإلكترونية الجاهزة والمخصصة لأصحاب المشاريع والمتاجر في الوطن العربي.',
@@ -290,8 +290,8 @@ function applyContent(content = getContent()) {
   const footerLinks = document.querySelectorAll('.footer-links');
   if (footerLinks[2]) {
     const links = footerLinks[2].querySelectorAll('a, p');
-    if (links[0]) links[0].textContent = c.contactEmail;
-    if (links[1]) links[1].textContent = c.contactPhone;
+    if (links[0]) { links[0].textContent = c.contactEmail; links[0].href = 'mailto:' + c.contactEmail; }
+    if (links[1]) { links[1].textContent = c.contactPhone; links[1].href = 'https://wa.me/' + String(c.contactPhone).replace(/\D/g, ''); }
     if (links[2]) links[2].textContent = c.contactLocation.replace('، المملكة العربية السعودية', '').replace('المملكة العربية السعودية', 'السعودية');
   }
 }
